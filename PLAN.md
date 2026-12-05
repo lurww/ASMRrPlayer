@@ -542,7 +542,7 @@ Phase 5.1（AudioContext 就绪）→ Phase 5.2 / Phase 5.3
   - 设置 / 窗口 / 悬浮窗 / 音乐库元数据 → `data/settings.json`
   - 历史 / 歌单 / 切片 / 上次播放 → `data/state.json`
   - 评价缓存 / 翻译缓存 / CORS 探测 → `data/cache.json`
-  - 登录凭据 / API Key / GitHub Token → `data/secure.json`
+  - 登录凭据 / API Key → `data/secure.json`
 - **为什么不用 better-sqlite3**：它是原生模块，需要针对 Electron ABI 编译。当前发布环境没有 VS Build Tools，prebuild 又从 github.com 下载（本机 DNS 被污染）。`node-sqlite3-wasm` 是纯 WASM + 自带文件 VFS，零原生依赖，打包只需 `asarUnpack`。
 - **实测**（5000 首）：全量重写 81ms、加载 10ms、DB 约 1MB；单条 upsert 由 60s 节流后每 60s 一次、约 3ms。
 
