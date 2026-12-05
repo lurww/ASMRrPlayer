@@ -6,7 +6,7 @@
 // - 仓库是公开的，Release 资产可匿名读取，不需要也不接受 GitHub Token。
 // - 用 createRequire 加载：electron-updater 是 CJS 包，在 ESM 主进程里 named import 依赖 cjs-module-lexer 的静态分析，
 //   一旦分析不出就变成语法错误，require 更稳。
-import { app, BrowserWindow } from 'electron';
+import { app, BrowserWindow, net } from 'electron';
 import { createRequire } from 'node:module';
 import { EVENTS } from '../shared/ipc.js';
 import { describeUpdateError } from '../shared/updateErrors.js';
@@ -35,6 +35,58 @@ let initialized = false;
 let checking = false;
 /** 最近一次状态：渲染进程首次挂载时通过 APP_CHECK_UPDATE 或直接读这份快照 */
 let lastStatus: UpdateStatus = { state: 'idle' };
+
+// === 更新内容（Release Notes）===
+// 公开仓库：优先用 electron-updater 解析到的 releaseNotes，缺失时按 tag 读取 GitHub Release 正文。
+const GITHUB_OWNER = 'lurww';
+const GITHUB_REPO = 'ASMRrPlayer';
+const notesCache = new Map<string, string>();
+
+/** electron-updater 的 releaseNotes 可能是字符串，也可能是 [{ version, note }] */
+function notesFromInfo(info: any): string {
+  const raw = info?.releaseNotes;
+  if (typeof raw === 'string') return raw.trim();
+  if (Array.isArray(raw)) {
+    return raw
+      .map((item) => (typeof item === 'string' ? item : item?.note ?? ''))
+      .filter(Boolean)
+      .join('\n\n')
+      .trim();
+  }
+  return '';
+}
+
+/** 公开仓库按 tag 取 Release 正文（匿名可读）；失败时静默返回空，不影响更新本身 */
+async function fetchReleaseNotes(version?: string): Promise<string> {
+  if (!version) return '';
+  const cached = notesCache.get(version);
+  if (cached !== undefined) return cached;
+  for (const tag of [`v${version}`, version]) {
+    try {
+      const res = await net.fetch(
+        `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/releases/tags/${encodeURIComponent(tag)}`,
+        { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'ASMRrPlayer' } }
+      );
+      if (!res.ok) continue;
+      const json: any = await res.json();
+      const body = typeof json?.body === 'string' ? json.body.trim() : '';
+      notesCache.set(version, body);
+      return body;
+    } catch {
+      // 网络不可用：降级为不展示更新内容
+    }
+  }
+  notesCache.set(version, '');
+  return '';
+}
+
+/** 补写更新内容时不要覆盖已推进的状态（可能已经下载完成） */
+function publishNotes(version: string | undefined, notes: string): void {
+  if (!version || !notes || lastStatus.version !== version) return;
+  if (!['available', 'downloading', 'downloaded'].includes(lastStatus.state)) return;
+  if (lastStatus.releaseNotes === notes) return;
+  publish({ ...lastStatus, releaseNotes: notes });
+}
 
 function publish(status: UpdateStatus): void {
   lastStatus = status;
@@ -77,7 +129,15 @@ export function initUpdater(): void {
   autoUpdater.on('checking-for-update', () => publish({ state: 'checking' }));
 
   autoUpdater.on('update-available', (info) => {
-    publish({ state: 'available', version: info?.version });
+    const version = info?.version;
+    const notes = notesFromInfo(info);
+    publish({
+      state: 'available',
+      version,
+      releaseName: info?.releaseName || undefined,
+      releaseNotes: notes || (lastStatus.version === version ? lastStatus.releaseNotes : undefined),
+    });
+    if (!notes) void fetchReleaseNotes(version).then((text) => publishNotes(version, text));
   });
 
   autoUpdater.on('update-not-available', (info) => {
@@ -88,12 +148,24 @@ export function initUpdater(): void {
     publish({
       state: 'downloading',
       version: lastStatus.version,
+      releaseName: lastStatus.releaseName,
+      releaseNotes: lastStatus.releaseNotes,
       percent: Math.max(0, Math.min(100, Math.round(progress?.percent ?? 0))),
     });
   });
 
   autoUpdater.on('update-downloaded', (info) => {
-    publish({ state: 'downloaded', version: info?.version });
+    const version = info?.version;
+    const notes = notesFromInfo(info);
+    publish({
+      state: 'downloaded',
+      version,
+      releaseName: info?.releaseName || lastStatus.releaseName,
+      releaseNotes: notes || (lastStatus.version === version ? lastStatus.releaseNotes : undefined),
+    });
+    if (!notes && !lastStatus.releaseNotes) {
+      void fetchReleaseNotes(version).then((text) => publishNotes(version, text));
+    }
   });
 
   autoUpdater.on('error', (err) => {

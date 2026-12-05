@@ -110,6 +110,19 @@ interface ProgressPageCache {
 }
 const progressPageCache = new Map<string, ProgressPageCache>();
 
+/**
+ * 「我的评价」全量缓存：大账号有数千条，从详情返回 / 切 tab 都重拉会明显变慢。
+ * 10 分钟内复用；评价被修改或手动刷新时强制重拉。
+ */
+const RATING_CACHE_TTL = 10 * 60_000;
+interface RatingCacheEntry {
+  key: string;
+  at: number;
+  works: AsmrOneReviewWork[];
+  pageSize: number;
+}
+let ratingCache: RatingCacheEntry | null = null;
+
 /** 面板视图状态：进入作品详情会卸载本组件，返回时用这份快照恢复到上次的 tab / 筛选 / 页码 / 滚动位置 */
 const savedView = {
   tab: 'progress' as TabId,
@@ -213,13 +226,25 @@ export default function FavouritesPanel() {
       setError('预加载脚本未就绪');
       return;
     }
-    if (!force && ratingLoaded.current) return;
+    const cacheKey = `${user}|${preferredEndpoint ?? ''}`;
+    if (!force) {
+      if (ratingLoaded.current) return;
+      if (ratingCache && ratingCache.key === cacheKey && Date.now() - ratingCache.at < RATING_CACHE_TTL) {
+        setRatingWorks(ratingCache.works);
+        setPageSize(ratingCache.pageSize);
+        setCacheAt(ratingCache.at);
+        setError(null);
+        setLoading(false);
+        ratingLoaded.current = true;
+        return;
+      }
+    }
 
     const seq = ++requestSeq.current;
     setLoading(true);
     setError(null);
     try {
-      const first = await api.asmrOne.getMyWorks({ filter: 'all', page: 1, preferredEndpoint });
+      const first = await api.asmrOne.getMyWorks({ filter: 'all', page: 1, pageSize: 100, preferredEndpoint });
       if (seq !== requestSeq.current) return;
       if (!first.ok || !first.data) {
         setError(first.ok ? '加载失败' : (first.error ?? '加载失败'));
@@ -229,8 +254,11 @@ export default function FavouritesPanel() {
 
       const size = first.data.pagination?.pageSize || 20;
       const total = first.data.pagination?.totalCount ?? 0;
-      const pages = Math.max(1, Math.min(100, Math.ceil(total / size)));
-      let all = first.data.works ?? [];
+      // pageSize=100 时 2500 条只需 25 页；上限 300 页（3 万条）防止异常数据
+      const pages = Math.max(1, Math.min(300, Math.ceil(total / size)));
+      // 只保留打过分的作品：大账号全量返回后不必把几千条无评分记录留在内存里
+      const isRated = (w: AsmrOneReviewWork) => Number(w.userRating ?? 0) > 0;
+      let all = (first.data.works ?? []).filter(isRated);
       setPageSize(size);
       setRatingWorks([...all]);
       setCacheAt(Date.now());
@@ -241,21 +269,22 @@ export default function FavouritesPanel() {
         const batch: number[] = [];
         for (let p = start; p < start + CONCURRENCY && p <= pages; p++) batch.push(p);
         const results = await Promise.all(
-          batch.map(p => api.asmrOne.getMyWorks({ filter: 'all', page: p, preferredEndpoint }).catch(() => null))
+          batch.map(p => api.asmrOne.getMyWorks({ filter: 'all', page: p, pageSize: 100, preferredEndpoint }).catch(() => null))
         );
         if (seq !== requestSeq.current) return;
         for (const r of results) {
-          if (r && r.ok && r.data) all = all.concat(r.data.works ?? []);
+          if (r && r.ok && r.data) all = all.concat((r.data.works ?? []).filter(isRated));
         }
         setRatingWorks([...all]);
       }
       ratingLoaded.current = true;
+      ratingCache = { key: cacheKey, at: Date.now(), works: all, pageSize: size };
     } catch (e: any) {
       if (seq === requestSeq.current) setError(e?.message ?? '网络错误');
     } finally {
       if (seq === requestSeq.current) setLoading(false);
     }
-  }, [preferredEndpoint]);
+  }, [preferredEndpoint, user]);
 
   // 记住视图状态：进入作品详情会卸载面板，返回时从这里恢复
   useEffect(() => {
@@ -289,6 +318,7 @@ export default function FavouritesPanel() {
   useEffect(() => {
     if (auth?.token) return;
     progressPageCache.clear();
+    ratingCache = null;
     ratingLoaded.current = false;
     setProgressWorks([]);
     setRatingWorks(null);
@@ -311,6 +341,7 @@ export default function FavouritesPanel() {
     if (!auth?.token) return;
     return onReviewListInvalidated(() => {
       progressPageCache.clear();
+      ratingCache = null;
       ratingLoaded.current = false;
       if (tab === 'progress') void fetchProgressPage(progressFilter, page, true);
       else void fetchRatingAll(true);
@@ -320,6 +351,7 @@ export default function FavouritesPanel() {
   /** 手动刷新：无视缓存重拉当前视图 */
   const handleRefresh = () => {
     progressPageCache.clear();
+    ratingCache = null;
     ratingLoaded.current = false;
     if (tab === 'progress') void fetchProgressPage(progressFilter, page, true);
     else void fetchRatingAll(true);

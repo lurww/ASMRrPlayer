@@ -468,7 +468,7 @@ export default function WorkDetailPage() {
     setSyncingReview(true);
     setReviewError(null);
     try {
-      await syncReviewsFromServer(useDiscoverStore.getState().preferredEndpoint || undefined);
+      await syncReviewsFromServer(useDiscoverStore.getState().preferredEndpoint || undefined, true);
       setMyReview(await loadMyReview(activeWork.id));
     } catch (err: any) {
       setReviewError(err?.message ?? '同步失败');

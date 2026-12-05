@@ -23,7 +23,13 @@ let subscribed = false;
 function mergeStatus(prev: UpdateStatus, next: UpdateStatus): { status: UpdateStatus; dismissed?: boolean } {
   const versionChanged = Boolean(next.version) && next.version !== prev.version;
   const justDownloaded = next.state === 'downloaded' && prev.state !== 'downloaded';
-  return { status: next, ...(versionChanged || justDownloaded ? { dismissed: false } : {}) };
+  // 下载进度 / 检查中等事件不带 releaseNotes：同一版本时沿用已获取到的更新内容
+  const status: UpdateStatus = { ...next };
+  if (!status.releaseNotes && prev.releaseNotes && status.version && status.version === prev.version) {
+    status.releaseNotes = prev.releaseNotes;
+    status.releaseName = status.releaseName ?? prev.releaseName;
+  }
+  return { status, ...(versionChanged || justDownloaded ? { dismissed: false } : {}) };
 }
 
 export const useUpdateStore = create<UpdateStore>((set, get) => ({
@@ -42,8 +48,17 @@ export const useUpdateStore = create<UpdateStore>((set, get) => ({
   check: async (manual = false) => {
     const api = window.electronAPI?.app;
     if (!api?.checkUpdate) return;
-    // 保留上一轮的 version：否则 checking 会把它抹掉，紧接着的进度事件会被误判成「换了新版本」
-    set({ status: { state: 'checking', manual, version: get().status.version } });
+    // 保留上一轮的 version / 更新内容：否则 checking 会把它抹掉，紧接着的进度事件会被误判成「换了新版本」
+    const prev = get().status;
+    set({
+      status: {
+        state: 'checking',
+        manual,
+        version: prev.version,
+        releaseName: prev.releaseName,
+        releaseNotes: prev.releaseNotes,
+      },
+    });
     try {
       const status = await api.checkUpdate(manual);
       if (status) set(mergeStatus(get().status, status));

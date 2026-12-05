@@ -208,7 +208,7 @@ export const useDiscoverStore = create<DiscoverStore>((set, get) => ({
       set({ auth: res.auth, loadError: null });
       // 登录后把服务端已有的评价拉进本地缓存（网页端打的分/进度也能回显）
       const endpoint = get().preferredEndpoint || undefined;
-      void syncReviewsFromServer(endpoint).catch((err) => {
+      void syncReviewsFromServer(endpoint, true).catch((err) => {
         console.warn('[discoverStore] 登录后同步评价失败:', err?.message ?? err);
       });
     }

@@ -23,7 +23,8 @@ import { useReviewStore } from './stores/reviewStore';
 import { useNowPlayingStore } from './stores/nowPlayingStore';
 import { usePlaylistStore } from './stores/playlistStore';
 import { useSettingsStore } from './stores/settingsStore';
-import { updateSummary, useUpdateStore } from './stores/updateStore';
+import { useUpdateStore } from './stores/updateStore';
+import UpdateBar from './components/UpdateBar';
 import { usePlaybackHotkeys } from './hooks/usePlaybackHotkeys';
 import { useMediaSession } from './hooks/useMediaSession';
 import { useCoverTheme } from './hooks/useCoverTheme';
@@ -50,11 +51,7 @@ export default function App() {
   const closeDlsiteWork = useDiscoverStore((s) => s.closeDlsiteWork);
   const nowPlayingOpen = useNowPlayingStore((s) => s.open);
   // 自动更新：订阅主进程推送的状态，有新版 / 下载完成时在顶部提示
-  const updateStatus = useUpdateStore((s) => s.status);
-  const updateDismissed = useUpdateStore((s) => s.dismissed);
   const initUpdate = useUpdateStore((s) => s.init);
-  const dismissUpdate = useUpdateStore((s) => s.dismiss);
-  const installUpdate = useUpdateStore((s) => s.install);
 
   useEffect(() => { initUpdate(); }, [initUpdate]);
 
@@ -195,13 +192,6 @@ export default function App() {
     }
   };
 
-  // 只有「有新版 / 正在下载 / 已下载」值得打断用户；已是最新 / 出错只在设置页展示
-  const showUpdateBar = !updateDismissed && (
-    updateStatus.state === 'available' ||
-    updateStatus.state === 'downloading' ||
-    updateStatus.state === 'downloaded'
-  );
-
   return (
     <div className="h-full flex flex-col bg-surface">
       <div className="flex flex-1 overflow-hidden">
@@ -227,28 +217,8 @@ export default function App() {
               </span>
             </div>
           )}
-          {/* 有新版：静默下载完成后提示重启安装 */}
-          {showUpdateBar && (
-            <div className="flex-shrink-0 flex items-center gap-2 px-6 py-2 text-xs bg-primary-container/60 text-on-primary-container border-b border-primary/30">
-              <span>⬆</span>
-              <span className="flex-1 min-w-0 truncate">{updateSummary(updateStatus)}</span>
-              {updateStatus.state === 'downloaded' && (
-                <button
-                  onClick={() => { void installUpdate(); }}
-                  className="px-2.5 py-1 rounded-full bg-primary text-on-primary text-xs font-medium hover:opacity-90 transition-opacity"
-                >
-                  重启并安装
-                </button>
-              )}
-              <button
-                onClick={dismissUpdate}
-                className="px-1.5 text-on-primary-container/70 hover:text-on-primary-container transition-colors"
-                title="稍后再说"
-              >
-                ✕
-              </button>
-            </div>
-          )}
+          {/* 有新版 / 下载中 / 已下载：顶部提示条（含更新内容与安装按钮） */}
+          <UpdateBar />
           {/* 作品详情页的第二行工具栏：放在滚动区之外，滚到多深都能直接返回 */}
           {!nowPlayingOpen && activeSection === 'discover' && <WorkDetailTopBar />}
           <main className="flex-1 overflow-y-auto p-6 animate-fade-in">

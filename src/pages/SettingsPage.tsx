@@ -4,6 +4,7 @@ import { isSameFolder, useLibraryStore } from '../stores/libraryStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import { useThemeStore } from '../stores/themeStore';
 import { updateSummary, useUpdateStore } from '../stores/updateStore';
+import ReleaseNotes from '../components/ReleaseNotes';
 import { getSyncMeta, syncReviewsFromServer, type SyncMeta } from '../lib/reviewCache';
 import { EQ_BANDS, EQ_MIN_GAIN, EQ_MAX_GAIN, EQ_PRESETS } from '../lib/equalizer';
 
@@ -174,7 +175,7 @@ function OnlineAccountSettings() {
     setSyncingReviews(true);
     setSyncMessage(null);
     try {
-      const { count } = await syncReviewsFromServer(preferredEndpoint || undefined);
+      const { count } = await syncReviewsFromServer(preferredEndpoint || undefined, true);
       setSyncMessage(`已同步 ${count} 条评价`);
     } catch (err: any) {
       setSyncMessage(err?.message ?? '同步失败');
@@ -1206,6 +1207,23 @@ function AboutPage() {
   const checkUpdate = useUpdateStore((s) => s.check);
   const installUpdate = useUpdateStore((s) => s.install);
 
+  const checking = updateStatus.state === 'checking';
+  const percent = Math.max(0, Math.min(100, updateStatus.percent ?? 0));
+  const notes = (updateStatus.releaseNotes ?? '').trim();
+  const chip = updateStatus.state === 'downloaded'
+    ? { label: '等待安装', cls: 'bg-primary text-on-primary' }
+    : updateStatus.state === 'available'
+      ? { label: '有新版本', cls: 'bg-primary-container text-on-primary-container' }
+      : updateStatus.state === 'downloading'
+        ? { label: '下载中', cls: 'bg-primary-container text-on-primary-container' }
+        : updateStatus.state === 'checking'
+          ? { label: '检查中', cls: 'bg-surface-container text-on-surface-variant' }
+          : updateStatus.state === 'error'
+            ? { label: '检查失败', cls: 'bg-error-container text-on-error-container' }
+            : updateStatus.state === 'latest'
+              ? { label: '已是最新', cls: 'bg-surface-container text-on-surface-variant' }
+              : { label: '未检查', cls: 'bg-surface-container text-on-surface-variant' };
+
   useEffect(() => {
     let alive = true;
     window.electronAPI?.app.getVersion()
@@ -1239,25 +1257,73 @@ function AboutPage() {
         </p>
       </div>
 
-      <div className="m3-surface p-6 space-y-3">
+      <div className="m3-surface p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="text-sm">自动更新</span>
+          <div className="flex items-center gap-2.5">
+            <span className="text-sm font-medium">自动更新</span>
+            <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${chip.cls}`}>{chip.label}</span>
+          </div>
           <button
             onClick={() => { void checkUpdate(true); }}
-            disabled={updateStatus.state === 'checking'}
-            className="m3-button text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+            disabled={checking}
+            className="group inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-medium text-on-primary shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:brightness-110 active:translate-y-0 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0 disabled:hover:shadow-sm"
           >
-            检查更新
+            <svg
+              className={`h-4 w-4 ${checking ? 'animate-spin' : 'transition-transform duration-500 group-hover:rotate-180'}`}
+              viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+            >
+              <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+              <path d="M21 3v6h-6" />
+            </svg>
+            {checking ? '检查中…' : '检查更新'}
           </button>
         </div>
+
         <p className="text-xs text-on-surface-variant">{updateSummary(updateStatus)}</p>
+
+        {updateStatus.state === 'downloading' && (
+          <div className="space-y-1.5">
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-container">
+              <div
+                className="h-full rounded-full bg-primary transition-[width] duration-300 ease-out"
+                style={{ width: `${percent}%` }}
+              />
+            </div>
+            <p className="text-[11px] text-on-surface-variant/80">正在后台下载，完成后可在顶部一键重启安装</p>
+          </div>
+        )}
+
         {updateStatus.state === 'downloaded' && (
           <button
             onClick={() => { void installUpdate(); }}
-            className="m3-button text-sm"
+            className="group relative overflow-hidden rounded-full bg-primary px-5 py-2 text-sm font-semibold text-on-primary shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:brightness-110 active:translate-y-0 active:scale-95"
           >
-            重启并安装 {updateStatus.version ?? ''}
+            <span className="flex items-center gap-2">
+              <svg
+                className="h-4 w-4 transition-transform duration-500 group-hover:rotate-180"
+                viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+              >
+                <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                <path d="M21 3v6h-6" />
+              </svg>
+              立即重启并安装 {updateStatus.version ?? ''}
+            </span>
+            <span className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
           </button>
+        )}
+
+        {notes && (
+          <div className="overflow-hidden rounded-xl border border-outline-variant/60 bg-surface-container/40">
+            <div className="flex items-center justify-between border-b border-outline-variant/50 px-4 py-2.5">
+              <span className="text-xs font-semibold text-on-surface">更新内容</span>
+              <span className="text-[11px] text-on-surface-variant">
+                {updateStatus.releaseName || (updateStatus.version ? `v${updateStatus.version}` : '')}
+              </span>
+            </div>
+            <div className="max-h-60 overflow-y-auto p-4">
+              <ReleaseNotes text={notes} />
+            </div>
+          </div>
         )}
 
         <p className="text-[11px] text-on-surface-variant/80 leading-relaxed pt-2 border-t border-outline-variant/40">

@@ -2046,6 +2046,7 @@ ipcMain.handle(IPC.API_JPASMR_TRACKS, async (_event, params: { rj: string }) => 
 ipcMain.handle(IPC.API_ASMRONE_MY_WORKS, async (_event, params: {
   filter?: 'listening' | 'listened' | 'marked' | 'replay' | 'postponed' | 'all';
   page?: number;
+  pageSize?: number;
   order?: string;
   sort?: 'asc' | 'desc';
   ageRestriction?: 0 | 1;
@@ -2054,7 +2055,7 @@ ipcMain.handle(IPC.API_ASMRONE_MY_WORKS, async (_event, params: {
   try {
     debugLog(
       `[asmrOne] review query: filter=${params.filter ?? 'all'} order=${params.order ?? '-'} ` +
-      `sort=${params.sort ?? '-'} age=${params.ageRestriction ?? '-'} page=${params.page ?? 1}`
+      `sort=${params.sort ?? '-'} age=${params.ageRestriction ?? '-'} page=${params.page ?? 1} size=${params.pageSize ?? '-'}`
     );
     const data = await getMyWorks(
       params.filter ?? 'all',
@@ -2063,6 +2064,7 @@ ipcMain.handle(IPC.API_ASMRONE_MY_WORKS, async (_event, params: {
       params.order,
       params.sort,
       params.ageRestriction,
+      params.pageSize,
     );
     return { ok: true, data };
   } catch (err: any) {

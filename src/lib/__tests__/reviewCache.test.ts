@@ -9,6 +9,7 @@ import {
   patchReviewListWork,
   markAllReviewListsStale,
   saveMyReview,
+  syncReviewsFromServer,
   type ReviewListEntry,
 } from '../reviewCache';
 import type { AsmrOneReviewWork } from '../../env.d';
@@ -223,3 +224,58 @@ describe('saveMyReview 联动列表缓存', () => {
     });
   });
 });
+
+describe('syncReviewsFromServer 节流', () => {
+  it('10 分钟内自动同步直接复用上次结果，不发请求', async () => {
+    const getMyWorks = window.electronAPI.asmrOne.getMyWorks as any;
+    getMyWorks.mockReset();
+    storeData.set('myReviewsMeta', { at: Date.now(), count: 2486, pages: 25 });
+
+    const res = await syncReviewsFromServer(undefined);
+
+    expect(res).toEqual({ count: 2486, pages: 25 });
+    expect(getMyWorks).not.toHaveBeenCalled();
+  });
+
+  it('force=true 时跳过节流重新拉取', async () => {
+    const getMyWorks = window.electronAPI.asmrOne.getMyWorks as any;
+    getMyWorks.mockReset();
+    getMyWorks.mockResolvedValue({
+      ok: true,
+      data: {
+        works: [makeWork(1, { progress: 'listened' })],
+        pagination: { currentPage: 1, pageSize: 100, totalCount: 1 },
+      },
+    });
+    storeData.set('myReviewsMeta', { at: Date.now(), count: 1, pages: 1 });
+
+    const res = await syncReviewsFromServer(undefined, true);
+
+    expect(getMyWorks).toHaveBeenCalledTimes(1);
+    expect(res.count).toBe(1);
+  });
+});
+
+describe('syncReviewsFromServer 分页', () => {
+  it('用 pageSize=100 同步超过 400 条的全量数据', async () => {
+    const getMyWorks = window.electronAPI.asmrOne.getMyWorks as any;
+    getMyWorks.mockReset();
+    const total = 2486;
+    getMyWorks.mockImplementation(async ({ page = 1, pageSize = 20 }: any) => {
+      const start = (page - 1) * pageSize;
+      const count = Math.max(0, Math.min(pageSize, total - start));
+      const works = Array.from({ length: count }, (_, i) =>
+        makeWork(start + i + 1, { progress: 'postponed' }),
+      );
+      return { ok: true, data: { works, pagination: { currentPage: page, pageSize, totalCount: total } } };
+    });
+
+    const res = await syncReviewsFromServer(undefined);
+
+    expect(res.count).toBe(total);
+    expect(res.pages).toBe(25);
+    expect(getMyWorks).toHaveBeenCalledTimes(25);
+    expect(getMyWorks.mock.calls[0][0]).toMatchObject({ filter: 'all', page: 1, pageSize: 100 });
+  });
+});
+

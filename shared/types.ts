@@ -249,6 +249,10 @@ export interface UpdateStatus {
   state: UpdateState;
   /** 新版本号（available / downloading / downloaded 时有值） */
   version?: string;
+  /** 新版本标题（通常与版本号相同，有值时优先展示） */
+  releaseName?: string;
+  /** 新版本更新内容（Release 说明，Markdown 原文） */
+  releaseNotes?: string;
   /** 下载进度 0-100 */
   percent?: number;
   /** error / unsupported 时的可读说明 */

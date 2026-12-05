@@ -351,10 +351,13 @@ export async function getMyWorks(
   order?: string,
   sort?: 'asc' | 'desc',
   ageRestriction?: 0 | 1,
+  pageSize?: number,
 ): Promise<{ works: AsmrOneReviewWork[]; pagination: AsmrOnePaginationV2 }> {
   const params = new URLSearchParams();
   params.set('page', String(page));
   if (filter && filter !== 'all') params.set('filter', filter);
+  // 服务端支持 pageSize（实测 100 可用）：全量同步时减少页数，避免被页数上限截断
+  if (pageSize && pageSize > 0) params.set('pageSize', String(pageSize));
   // order / sort 只在显式传入时才带：/review 传非默认 order 时部分端点会 500
   if (order) {
     params.set('order', order);

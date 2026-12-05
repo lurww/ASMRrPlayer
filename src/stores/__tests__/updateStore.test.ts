@@ -65,6 +65,20 @@ describe('useUpdateStore · 顶部提示的消失 / 复现', () => {
     expect(useUpdateStore.getState().dismissed).toBe(false);
   });
 
+  it('同一版本的下载进度不会丢掉已获取的更新内容', async () => {
+    useUpdateStore.setState({
+      status: { state: 'available', version: '0.2.0', releaseNotes: '### 变更\n- 修复 A' },
+      dismissed: false,
+    });
+    (appMock.checkUpdate as any).mockResolvedValue({
+      state: 'downloading', version: '0.2.0', percent: 40,
+    });
+    await useUpdateStore.getState().check(false);
+    const status = useUpdateStore.getState().status;
+    expect(status.state).toBe('downloading');
+    expect(status.releaseNotes).toContain('修复 A');
+  });
+
   it('检查失败时状态落到 error', async () => {
     (appMock.checkUpdate as any).mockRejectedValue(new Error('boom'));
     await useUpdateStore.getState().check(true);

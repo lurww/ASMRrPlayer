@@ -223,6 +223,8 @@ export interface ElectronAPI {
     getMyWorks: (params?: {
       filter?: 'listening' | 'listened' | 'marked' | 'replay' | 'postponed' | 'all';
       page?: number;
+      /** 每页条数；全量同步时传 100 以减少页数（服务端最大实测 100） */
+      pageSize?: number;
       /** updated_at / rating / created_at / comment_count / buy_count / release_date */
       order?: string;
       sort?: 'asc' | 'desc';

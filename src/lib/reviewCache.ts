@@ -33,8 +33,16 @@ type ReviewMap = Record<string, MyReview>;
 
 const STORAGE_KEY = 'myReviews';
 const META_KEY = 'myReviewsMeta';
-/** 单次同步最多翻多少页（每页约 20 条 → 最多 ~400 部作品） */
-const MAX_PAGES = 20;
+/** 安全上限：pageSize=100 时最多 3 万条；超过时明确报错，而不是静默截断 */
+const MAX_PAGES = 300;
+/** 自动同步的最小间隔；登录后 / 手动同步传 force 跳过 */
+const SYNC_TTL_MS = 10 * 60_000;
+/** 单页失败重试次数（getWithAuth 内部已做端点轮询，这里再兜一层） */
+const PAGE_RETRIES = 2;
+/** 服务端支持 pageSize：每页 100 条，2486 条记录只需 25 页（默认 20 条/页会被页数上限截断） */
+const SYNC_PAGE_SIZE = 100;
+/** 并发取页数：25 页串行约 40s，4 并发约 10s，同时避免触发限流 */
+const SYNC_CONCURRENCY = 4;
 /** 刚在本地改过的条目，短时间内不被同步结果覆盖 */
 const LOCAL_EDIT_GRACE_MS = 120_000;
 
@@ -218,56 +226,114 @@ let _lastSyncAt = 0;
  * - 并发调用复用同一个请求
  * - 最近 2 分钟内本地改过的条目不会被覆盖
  */
-export function syncReviewsFromServer(preferredEndpoint?: string): Promise<SyncReviewsResult> {
+export function syncReviewsFromServer(
+  preferredEndpoint?: string,
+  force = false,
+): Promise<SyncReviewsResult> {
   if (_inflight) return _inflight;
-  _inflight = doSync(preferredEndpoint).finally(() => { _inflight = null; });
+  _inflight = doSync(preferredEndpoint, force).finally(() => { _inflight = null; });
   return _inflight;
 }
 
-async function doSync(preferredEndpoint?: string): Promise<SyncReviewsResult> {
+async function doSync(preferredEndpoint: string | undefined, force: boolean): Promise<SyncReviewsResult> {
   if (!window.electronAPI) throw new Error('预加载脚本未就绪');
+
+  // 自动同步（启动 / 打开详情）遵守 TTL：大账号全量翻页开销大，没必要每次启动都拉一遍。
+  // 手动同步与登录后传 force=true。
+  if (!force) {
+    const meta = await getSyncMeta();
+    if (meta && meta.at > 0 && Date.now() - meta.at < SYNC_TTL_MS) {
+      _lastSyncAt = meta.at;
+      console.log(
+        `[ASMRrPlayer] 评价同步跳过（${Math.round((Date.now() - meta.at) / 60_000)} 分钟前已同步 ${meta.count} 条）`
+      );
+      return { count: meta.count, pages: meta.pages };
+    }
+  }
 
   try {
     const fetched = new Map<string, MyReview>();
-    let page = 1;
     let pages = 0;
     let sampleKeys: string[] = [];
 
-    while (page <= MAX_PAGES) {
-      const res = await window.electronAPI.asmrOne.getMyWorks({
-        filter: 'all',
-        page,
-        preferredEndpoint,
-      });
-      if (!res.ok) throw new Error(res.error || '同步评价失败');
-      pages++;
-
-      const works = res.data?.works ?? [];
-      if (page === 1 && works.length > 0) sampleKeys = Object.keys(works[0]);
-      for (const work of works) {
-        const entry = toMyReview(work);
-        if (entry) fetched.set(entry.key, entry.review);
+    /** 单页拉取：失败退避重试；仍失败则抛出，但已拉到的批次已经落盘 */
+    const fetchPage = async (page: number) => {
+      let lastError: string = '同步评价失败';
+      for (let attempt = 0; attempt < PAGE_RETRIES; attempt++) {
+        const res = await window.electronAPI.asmrOne.getMyWorks({
+          filter: 'all',
+          page,
+          pageSize: SYNC_PAGE_SIZE,
+          preferredEndpoint,
+        });
+        if (res.ok) return res.data;
+        lastError = res.error || '同步评价失败';
+        if (attempt < PAGE_RETRIES - 1) {
+          await new Promise((r) => setTimeout(r, 500 * (attempt + 1)));
+        }
       }
-
-      const pagination = res.data?.pagination;
-      const totalCount = pagination?.totalCount ?? works.length;
-      const pageSize = pagination?.pageSize || works.length || 20;
-      if (works.length === 0 || page * pageSize >= totalCount) break;
-      page++;
-    }
+      throw new Error(`第 ${page} 页：${lastError}`);
+    };
 
     const cache = await ensureCache();
-    const now = Date.now();
-    for (const [key, review] of fetched) {
-      const local = cache[key];
-      if (local && now - local.updatedAt < LOCAL_EDIT_GRACE_MS) continue;
-      cache[key] = review;
-      if (review.progress) {
-        const label = progressLabel(review.progress);
-        if (label) _observedProgress.set(label, review.progress);
+
+    /** 合并一页数据到缓存（保留本地 2 分钟内修改的条目） */
+    const applyWorks = (works: AsmrOneReviewWork[]) => {
+      const now = Date.now();
+      for (const work of works) {
+        const entry = toMyReview(work);
+        if (!entry) continue;
+        fetched.set(entry.key, entry.review);
+        const local = cache[entry.key];
+        if (local && now - local.updatedAt < LOCAL_EDIT_GRACE_MS) continue;
+        cache[entry.key] = entry.review;
+        if (entry.review.progress) {
+          const label = progressLabel(entry.review.progress);
+          if (label) _observedProgress.set(label, entry.review.progress);
+        }
       }
+    };
+
+    const first = await fetchPage(1);
+    pages = 1;
+    const firstWorks = first?.works ?? [];
+    if (firstWorks.length > 0) sampleKeys = Object.keys(firstWorks[0]);
+    applyWorks(firstWorks);
+
+    const pagination = first?.pagination;
+    const totalCount = pagination?.totalCount ?? firstWorks.length;
+    const pageSize = pagination?.pageSize || SYNC_PAGE_SIZE;
+    const serverPages = Math.max(1, Math.ceil(totalCount / pageSize));
+    if (serverPages > MAX_PAGES) {
+      throw new Error(
+        `评价记录过多（${totalCount} 条），超过单次同步上限 ${MAX_PAGES * pageSize} 条`
+      );
+    }
+
+    // 分批并发：每批完成即落盘，单页最终失败也不会丢掉之前已同步的数据
+    for (let start = 2; start <= serverPages; start += SYNC_CONCURRENCY) {
+      const batch: number[] = [];
+      for (let p = start; p < start + SYNC_CONCURRENCY && p <= serverPages; p++) batch.push(p);
+      const results = await Promise.all(batch.map((p) => fetchPage(p)));
+      for (const data of results) {
+        applyWorks(data?.works ?? []);
+        pages++;
+      }
+      await persist();
+    }
+    if (serverPages === 1) await persist();
+
+    // 全量同步成功：服务端已不存在的条目从本地删除，避免缓存随时间膨胀
+    // （2 分钟内本地刚改过的条目保留，防止覆盖尚未写回服务端的修改）
+    const pruneNow = Date.now();
+    for (const key of Object.keys(cache)) {
+      if (fetched.has(key)) continue;
+      const local = cache[key];
+      if (local && pruneNow - local.updatedAt < LOCAL_EDIT_GRACE_MS) continue;
+      delete cache[key];
     }
     await persist();
+
     notifyChanged();
 
     _lastSyncAt = Date.now();
@@ -282,7 +348,14 @@ async function doSync(preferredEndpoint?: string): Promise<SyncReviewsResult> {
   } catch (err: any) {
     const message = err?.message ?? String(err);
     console.warn('[ASMRrPlayer] 评价同步失败:', message);
-    await writeSyncMeta({ at: Date.now(), count: 0, pages: 0, error: message });
+    // 失败不刷新 at，否则 TTL 会挡住下一次重试；保留上一次成功同步的信息
+    const prev = (await getSyncMeta()) ?? null;
+    await writeSyncMeta({
+      at: prev?.at ?? 0,
+      count: prev?.count ?? 0,
+      pages: prev?.pages ?? 0,
+      error: message,
+    });
     throw err;
   }
 }
