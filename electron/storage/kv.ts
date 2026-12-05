@@ -19,8 +19,6 @@ const SECURE_KEYS = new Set([
   'asmrOne.authEnc',
   'ai.deepseekKey',
   'ai.deepseekKeyEnc',
-  'update.githubToken',
-  'update.githubTokenEnc',
 ]);
 
 /** 可重建的缓存键 */

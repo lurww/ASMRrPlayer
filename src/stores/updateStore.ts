@@ -52,7 +52,7 @@ export const useUpdateStore = create<UpdateStore>((set, get) => ({
       console.error('[update] 检查更新失败:', err);
       set(mergeStatus(get().status, {
         state: 'error',
-        message: describeUpdateError(err?.message ?? String(err), false),
+        message: describeUpdateError(err?.message ?? String(err)),
         manual,
       }));
     }

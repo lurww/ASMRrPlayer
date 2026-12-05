@@ -95,7 +95,7 @@ npx electron-builder --win "--c.electronDist=node_modules/electron/dist"
 
 已接入 `electron-updater`（`electron/updater.ts`）：启动 20 秒后静默检查，有新版本后台下载，完成后在顶部提示「重启并安装」；设置 → 关于页可手动检查。
 
-仓库是**私有**的，GitHub Release 资产匿名不可读，因此需要在 **设置 → 关于 → GitHub Token** 里填写一个有 `Contents: Read` 权限的 Fine-grained Token（只读即可）。Token 用系统凭据（DPAPI）加密保存在本机，仅用于请求 GitHub API；也可以用环境变量 `ASMRRPLAYER_GH_TOKEN` / `GH_TOKEN` 临时覆盖。
+更新源是公开仓库 `lurww/ASMRrPlayer` 的 GitHub Release，资产可匿名读取，**不需要配置任何 Token**。
 
 发版流程：
 

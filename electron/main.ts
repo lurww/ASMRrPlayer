@@ -53,7 +53,7 @@ import {
 import { parseFile } from 'music-metadata';
 import { pickEmbeddedLyrics, type EmbeddedLyrics } from '../shared/embeddedLyrics.js';
 import { mimeTypeFor } from '../shared/mime.js';
-import { checkForUpdates, getUpdateStatus, initUpdater, initUpdaterStore, installUpdate, saveUpdateToken, updateTokenStatus } from './updater.js';
+import { checkForUpdates, getUpdateStatus, initUpdater, installUpdate } from './updater.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const VITE_DEV_SERVER_URL = process.env.VITE_DEV_SERVER_URL;
@@ -587,8 +587,6 @@ ipcMain.handle(IPC.APP_INSTALL_UPDATE, () => {
   isQuitting = true;
   return true;
 });
-ipcMain.handle(IPC.APP_SET_UPDATE_TOKEN, (_event, token?: string) => saveUpdateToken(String(token ?? '')));
-ipcMain.handle(IPC.APP_UPDATE_TOKEN_STATUS, () => updateTokenStatus());
 
 // === 数据备份 / 恢复 ===
 // 备份内容 = 整个 data 目录（library.db + settings/state/cache/secure.json）。
@@ -2215,12 +2213,7 @@ app.whenReady().then(async () => {
     delete: (key) => { safeStoreDelete(key); },
   });
 
-  // 1.45 初始化自动更新的 GitHub Token 存储（私有仓库必需，同样加密落盘）
-  initUpdaterStore({
-    get: (key) => kv?.get(key),
-    set: (key, value) => { safeStoreSet(key, value); },
-    delete: (key) => { safeStoreDelete(key); },
-  });
+  // 1.45 自动更新使用公开仓库，无需 Token 存储
 
   // 1.5 初始化 asmr.one auth 存储（加密落盘，旧明文自动迁移）
   initAuthStorage({

@@ -37,7 +37,6 @@ describe('kvDomainFor', () => {
     ['ai.translations', 'cache'],
     ['asmrOne.authEnc', 'secure'],
     ['ai.deepseekKeyEnc', 'secure'],
-    ['update.githubTokenEnc', 'secure'],
   ])('%s → %s', (key, domain) => {
     expect(kvDomainFor(key)).toBe(domain);
   });

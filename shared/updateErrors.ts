@@ -7,7 +7,7 @@ export type UpdateErrorHint = 'none' | 'invalid' | 'notfound' | 'network' | 'che
 export function classifyUpdateError(raw: string): UpdateErrorHint {
   const text = (raw ?? '').toLowerCase();
 
-  if (/401|403|bad credentials|unauthorized|forbidden|token/.test(text)) return 'invalid';
+  if (/401|403|bad credentials|unauthorized|forbidden/.test(text)) return 'invalid';
   if (/404|not found|latest\.yml|cannot find|no published versions/.test(text)) return 'notfound';
   if (/enotfound|econnrefused|econnreset|etimedout|timeout|net::|network|getaddrinfo|socket hang up/.test(text)) return 'network';
   if (/sha512|checksum|integrity|corrupt/.test(text)) return 'checksum';
@@ -17,17 +17,14 @@ export function classifyUpdateError(raw: string): UpdateErrorHint {
 
 /**
  * 面向用户的错误说明。
- * hasToken = 当前是否配置了 GitHub Token，用来区分「没配 Token」和「Token 没权限」。
+ * 仓库是公开的，Release 资产可匿名读取，因此不再区分 Token 配置状态。
  */
-export function describeUpdateError(raw: string, hasToken: boolean): string {
+export function describeUpdateError(raw: string): string {
   switch (classifyUpdateError(raw)) {
     case 'invalid':
-      return hasToken ? 'GitHub Token 无效或已过期' : '需要配置 GitHub Token';
+      return 'GitHub 访问被拒绝（可能触发了频率限制），请稍后重试';
     case 'notfound':
-      // GitHub 对「无权访问的私有仓库」和「不存在的 Release」都回 404，两种情况要分开提示
-      return hasToken
-        ? 'Token 无权访问该仓库，或仓库还没有正式发布版本'
-        : '私有仓库需要配置 GitHub Token';
+      return '仓库还没有可用的正式发布版本（缺少 latest.yml）';
     case 'network':
       return '网络连接失败，请检查代理后重试';
     case 'checksum':

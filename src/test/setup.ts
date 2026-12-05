@@ -12,8 +12,6 @@ const mockElectronAPI = {
     shutdownSystem: vi.fn().mockResolvedValue(true),
     checkUpdate: vi.fn().mockResolvedValue({ state: 'unsupported', message: '测试环境' }),
     installUpdate: vi.fn().mockResolvedValue(false),
-    setUpdateToken: vi.fn().mockResolvedValue(true),
-    updateTokenStatus: vi.fn().mockResolvedValue({ configured: false, hint: '', source: 'none' }),
     exportBackup: vi.fn().mockResolvedValue({ ok: false }),
     importBackup: vi.fn().mockResolvedValue({ ok: false }),
     onUpdateStatus: vi.fn(() => vi.fn()),

@@ -31,24 +31,23 @@ describe('classifyUpdateError', () => {
 });
 
 describe('describeUpdateError', () => {
-  it('没配 Token 时优先提示去配置', () => {
-    expect(describeUpdateError('HttpError: 404 Not Found', false)).toBe('私有仓库需要配置 GitHub Token');
-    expect(describeUpdateError('HttpError: 401 Unauthorized', false)).toBe('需要配置 GitHub Token');
+  it('鉴权 / 频率限制给出可重试提示', () => {
+    expect(describeUpdateError('HttpError: 401 Unauthorized')).toContain('访问被拒绝');
+    expect(describeUpdateError('HttpError: 403 Forbidden')).toContain('访问被拒绝');
   });
 
-  it('配了 Token 才提示 Token 失效', () => {
-    expect(describeUpdateError('HttpError: 401 Unauthorized', true)).toBe('GitHub Token 无效或已过期');
-    expect(describeUpdateError('HttpError: 404 Not Found', true)).toContain('无权访问');
+  it('发布信息缺失提示检查 Release 资产', () => {
+    expect(describeUpdateError('HttpError: 404 Not Found')).toContain('latest.yml');
   });
 
   it('网络 / 校验 / 磁盘有各自文案', () => {
-    expect(describeUpdateError('ENOTFOUND', true)).toBe('网络连接失败，请检查代理后重试');
-    expect(describeUpdateError('sha512 mismatch', true)).toBe('安装包校验失败，请重新下载');
-    expect(describeUpdateError('ENOSPC', true)).toBe('本地写入失败，请检查磁盘空间或权限');
+    expect(describeUpdateError('ENOTFOUND')).toBe('网络连接失败，请检查代理后重试');
+    expect(describeUpdateError('sha512 mismatch')).toBe('安装包校验失败，请重新下载');
+    expect(describeUpdateError('ENOSPC')).toBe('本地写入失败，请检查磁盘空间或权限');
   });
 
   it('未知错误给通用文案，不暴露原始内容', () => {
-    const text = describeUpdateError('TypeError: Cannot read properties of undefined', true);
+    const text = describeUpdateError('TypeError: Cannot read properties of undefined');
     expect(text).toBe('检查更新失败，请稍后重试');
     expect(text).not.toContain('TypeError');
   });

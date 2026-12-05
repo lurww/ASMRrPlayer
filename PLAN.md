@@ -469,7 +469,7 @@ Phase 5.1（AudioContext 就绪）→ Phase 5.2 / Phase 5.3
 |------|------|------|
 | electron-builder 配置（`package.json` → `build` 字段） | `release/ASMRrPlayer-Setup-0.1.0.exe`（NSIS）+ `release/ASMRrPlayer-Portable-0.1.0.exe` | ✅ A.78 |
 | 图标（256x256 PNG + Windows ICO） | `build/icon.ico`（`npm run icon` 生成） | ✅ A.78 |
-| 自动更新（GitHub Releases + electron-updater） | `autoUpdater` 模块 | ✅ A.79 / A.80（私有仓库 + Token，v0.1.1 已发布并实测） |
+| 自动更新（GitHub Releases + electron-updater） | `autoUpdater` 模块 | ✅ A.79 / A.80（现改为公开仓库，无需 Token） |
 | 代码签名（可选） | Windows 证书 | ⬜ 未做 |
 
 > 打包注意：本机 electron-builder 下载 Electron 二进制会失败，需复用本地已安装的 Electron：

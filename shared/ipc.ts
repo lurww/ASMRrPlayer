@@ -16,8 +16,6 @@ export const IPC = {
   APP_SHUTDOWN: 'app:shutdownSystem',               // 睡眠定时结束后关机（Windows，60 秒延迟）
   APP_CHECK_UPDATE: 'app:checkUpdate',              // 检查更新（manual=true 表示用户手动触发）
   APP_INSTALL_UPDATE: 'app:installUpdate',          // 退出并安装已下载的更新
-  APP_SET_UPDATE_TOKEN: 'app:setUpdateToken',       // 保存 / 清除私有仓库的 GitHub Token（safeStorage 加密）
-  APP_UPDATE_TOKEN_STATUS: 'app:updateTokenStatus', // 是否已配置（只回尾号与来源）
   APP_EXPORT_BACKUP: 'app:exportBackup',            // 导出数据备份（data 目录打包）
   APP_IMPORT_BACKUP: 'app:importBackup',            // 导入数据备份（覆盖前先留 .bak）
 

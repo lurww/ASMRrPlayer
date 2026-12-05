@@ -1205,38 +1205,6 @@ function AboutPage() {
   const updateStatus = useUpdateStore((s) => s.status);
   const checkUpdate = useUpdateStore((s) => s.check);
   const installUpdate = useUpdateStore((s) => s.install);
-  // 私有仓库需要 GitHub Token 才能读到 Release 资产
-  const [token, setToken] = useState('');
-  const [tokenStatus, setTokenStatus] = useState<{ configured: boolean; hint: string; source: 'env' | 'store' | 'none' } | null>(null);
-  const [tokenMessage, setTokenMessage] = useState<{ ok: boolean; text: string } | null>(null);
-
-  const refreshToken = () => {
-    void window.electronAPI?.app.updateTokenStatus()
-      .then(setTokenStatus)
-      .catch(() => setTokenStatus(null));
-  };
-
-  useEffect(() => { refreshToken(); }, []);
-
-  const saveToken = async () => {
-    const trimmed = token.trim();
-    if (!trimmed) { setTokenMessage({ ok: false, text: '请先填写 GitHub Token' }); return; }
-    const ok = await window.electronAPI?.app.setUpdateToken(trimmed);
-    setTokenMessage(ok
-      ? { ok: true, text: '已保存（加密存储，仅本机可用）' }
-      : { ok: false, text: '保存失败' });
-    if (ok) {
-      setToken('');
-      refreshToken();
-      void checkUpdate(true);
-    }
-  };
-
-  const clearToken = async () => {
-    await window.electronAPI?.app.setUpdateToken('');
-    refreshToken();
-    setTokenMessage({ ok: true, text: '已清除 Token' });
-  };
 
   useEffect(() => {
     let alive = true;
@@ -1292,41 +1260,9 @@ function AboutPage() {
           </button>
         )}
 
-        <div className="pt-2 border-t border-outline-variant/40 space-y-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-sm text-on-surface-variant">GitHub Token</span>
-            <span className={`px-2 py-1 rounded text-xs ${
-              tokenStatus?.configured
-                ? 'bg-primary-container text-on-primary-container'
-                : 'bg-surface-container-bright text-on-surface-variant'
-            }`}>
-              {tokenStatus?.configured
-                ? `已配置 ${tokenStatus.hint}${tokenStatus.source === 'env' ? '（环境变量）' : '（本机存储）'}`
-                : '未配置'}
-            </span>
-            {tokenStatus?.configured && (
-              <button onClick={() => { void clearToken(); }} className="ml-auto text-xs text-on-surface-variant hover:text-error transition-colors">
-                清除
-              </button>
-            )}
-          </div>
-          <input
-            type="password"
-            value={token}
-            onChange={(e) => setToken(e.target.value)}
-            placeholder={tokenStatus?.configured ? '已配置，输入新 Token 可覆盖' : 'ghp_... / github_pat_...'}
-            className="w-full bg-surface-container rounded-lg px-4 py-2.5 text-sm border border-outline-variant focus:border-primary focus:outline-none"
-          />
-          <button onClick={() => { void saveToken(); }} className="m3-button text-sm">保存</button>
-          {tokenMessage && (
-            <p className={`text-xs ${tokenMessage.ok ? 'text-on-surface-variant' : 'text-error'}`}>{tokenMessage.text}</p>
-          )}
-          <p className="text-[11px] text-on-surface-variant/80 leading-relaxed">
-            仓库是私有的，自动更新需要访问 Release 资产，请填写只有 <code>repo</code> 只读权限的
-            GitHub Token（Fine-grained token 勾选 Contents: Read）。Token 用系统凭据加密保存在本机，
-            只用于请求 GitHub API。
-          </p>
-        </div>
+        <p className="text-[11px] text-on-surface-variant/80 leading-relaxed pt-2 border-t border-outline-variant/40">
+          更新由 GitHub 公开仓库 <code>lurww/ASMRrPlayer</code> 的 Release 提供，资产可匿名读取，无需配置 Token。
+        </p>
       </div>
 
       <div className="space-y-2 text-sm">

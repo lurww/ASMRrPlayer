@@ -155,10 +155,6 @@ export interface ElectronAPI {
     installUpdate: () => Promise<boolean>;
     /** 订阅主进程推送的更新状态 */
     onUpdateStatus: (cb: (status: UpdateStatus) => void) => () => void;
-    /** 保存 / 清除私有仓库的 GitHub Token（加密存储，仅主进程使用） */
-    setUpdateToken: (token: string) => Promise<boolean>;
-    /** GitHub Token 是否已配置（只返回尾号与来源） */
-    updateTokenStatus: () => Promise<{ configured: boolean; hint: string; source: 'env' | 'store' | 'none' }>;
     /** 导出数据备份到用户选择的位置 */
     exportBackup: () => Promise<{ ok: boolean; path?: string; error?: string }>;
     /** 导入数据备份（当前数据先另存为 .bak，重启后生效） */

@@ -13,8 +13,6 @@ const IPC = {
   APP_SHUTDOWN: 'app:shutdownSystem',
   APP_CHECK_UPDATE: 'app:checkUpdate',
   APP_INSTALL_UPDATE: 'app:installUpdate',
-  APP_SET_UPDATE_TOKEN: 'app:setUpdateToken',
-  APP_UPDATE_TOKEN_STATUS: 'app:updateTokenStatus',
   APP_EXPORT_BACKUP: 'app:exportBackup',
   APP_IMPORT_BACKUP: 'app:importBackup',
   LIBRARY_SCAN_FOLDER: 'library:scanFolder',
@@ -114,8 +112,6 @@ const api = {
     shutdownSystem: () => ipcRenderer.invoke(IPC.APP_SHUTDOWN),
     checkUpdate: (manual) => ipcRenderer.invoke(IPC.APP_CHECK_UPDATE, Boolean(manual)),
     installUpdate: () => ipcRenderer.invoke(IPC.APP_INSTALL_UPDATE),
-    setUpdateToken: (token) => ipcRenderer.invoke(IPC.APP_SET_UPDATE_TOKEN, token),
-    updateTokenStatus: () => ipcRenderer.invoke(IPC.APP_UPDATE_TOKEN_STATUS),
     exportBackup: () => ipcRenderer.invoke(IPC.APP_EXPORT_BACKUP),
     importBackup: () => ipcRenderer.invoke(IPC.APP_IMPORT_BACKUP),
     onUpdateStatus: makeEvent(EVENTS.UPDATE_STATUS)

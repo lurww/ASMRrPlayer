@@ -1,6 +1,6 @@
 {
   "name": "asmrrplayer",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "description": "ASMRrPlayer Windows 桌面端 - 专为 DLsite 音声作品设计的 ASMR 播放器",
   "main": "dist-electron/main.mjs",
   "author": "ASMRrPlayer",
@@ -66,8 +66,7 @@
       {
         "provider": "github",
         "owner": "lurww",
-        "repo": "ASMRrPlayer",
-        "private": true
+        "repo": "ASMRrPlayer"
       }
     ],
     "files": [

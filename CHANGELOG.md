@@ -4,6 +4,13 @@
 
 ## [Unreleased]
 
+## [0.1.8] - 2026-12-05
+
+### 变更
+
+- 项目更名为 ASMRrPlayer：应用名、包名、appId、安装 / 便携版产物名、数据目录（`%APPDATA%\asmrrplayer`）与文档同步更新
+- 自动更新改为从 GitHub 公开仓库读取 Release：移除了 GitHub Token 的配置、加密存储与相关 IPC 通道，设置 → 关于页不再需要填写 Token
+
 ## [0.1.7] - 2026-12-05
 
 ### 新增
