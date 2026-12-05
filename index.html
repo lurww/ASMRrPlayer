@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!--
+      CSP 收紧说明：
+      - 去掉 'unsafe-eval' 与 default-src 里的 https:（否则任意远程脚本都能执行）
+      - 在线封面/在线音频仍需要 https:，但只放行在 img-src / media-src / font-src
+      - script-src 的 'unsafe-inline' 是 Vite dev（React Refresh preamble）需要的，生产构建时脚本本身就是外链
+      - local-media: 用于本地封面/音频，必须显式列出，否则会被 img-src / media-src 拦掉
+      - connect-src 必须放行 https:：HLS（hls.js）拉 m3u8 / ts 分片走的是 fetch/XHR，
+        只放行 media-src 不够，否则会报「格式不支持」（播放列表请求被 CSP 直接拦掉）
+      - worker-src 放行 blob:：hls.js 的解析 worker 由 blob URL 创建，
+        缺省会回退到 script-src，同样被拦
+    -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' 'unsafe-inline' file:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: file: https: local-media:; media-src 'self' blob: file: https: local-media:; font-src 'self' data: https:; connect-src 'self' https: ws://localhost:* ws://127.0.0.1:*; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none';" />
+    <title>ASMRrPlayer - ASMR 播放器</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

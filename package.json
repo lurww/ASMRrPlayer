@@ -1,0 +1,115 @@
+{
+  "name": "asmrrplayer",
+  "version": "0.1.7",
+  "description": "ASMRrPlayer Windows 桌面端 - 专为 DLsite 音声作品设计的 ASMR 播放器",
+  "main": "dist-electron/main.mjs",
+  "author": "ASMRrPlayer",
+  "license": "MIT",
+  "scripts": {
+    "check:ipc": "node scripts/check-ipc.mjs",
+    "build:main": "vite build --config vite.main.config.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.node.json --noEmit",
+    "predev": "chcp 65001 && npm run check:ipc",
+    "dev": "npm run typecheck && vite build --config vite.main.config.ts && vite",
+    "prebuild": "chcp 65001 && npm run check:ipc",
+    "build": "npm run typecheck && vite build --config vite.main.config.ts && vite build",
+    "preview": "vite preview",
+    "start": "electron .",
+    "icon": "node scripts/make-icon.mjs",
+    "pack": "npm run build && electron-builder --win --dir",
+    "dist": "npm run build && electron-builder --win",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.9",
+    "hls.js": "^1.7.4",
+    "music-metadata": "^12.2.0",
+    "node-sqlite3-wasm": "^0.8.61",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^7.18.4",
+    "zustand": "^5.0.15"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^7.0.1",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.8",
+    "@types/node": "^20.16.10",
+    "@types/react": "^18.3.11",
+    "@types/react-dom": "^18.3.0",
+    "@vitejs/plugin-react": "^4.3.2",
+    "autoprefixer": "^10.4.20",
+    "electron": "^32.1.2",
+    "electron-builder": "^25.1.8",
+    "jsdom": "^24.1.3",
+    "postcss": "^8.4.47",
+    "tailwindcss": "^3.4.13",
+    "typescript": "^5.6.2",
+    "vite": "^5.4.8",
+    "vite-plugin-electron": "^0.28.8",
+    "vite-plugin-electron-renderer": "^0.14.6",
+    "vitest": "^1.6.1"
+  },
+  "build": {
+    "appId": "com.asmrrplayer.pc",
+    "productName": "ASMRrPlayer",
+    "copyright": "Copyright © 2026 ASMRrPlayer",
+    "asar": true,
+    "compression": "maximum",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "lurww",
+        "repo": "ASMRrPlayer",
+        "private": true
+      }
+    ],
+    "files": [
+      "dist/**/*",
+      "dist-electron/**/*",
+      "build/tray.png",
+      "node_modules/node-sqlite3-wasm/**",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "node_modules/node-sqlite3-wasm/**"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "${productName}-${version}-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "ASMRrPlayer",
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "${productName}-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "${productName}-Portable-${version}.${ext}"
+    }
+  }
+}

@@ -1,0 +1,61 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build output
+dist/
+dist-electron/
+out/
+
+# electron-builder 产物（安装包 / 便携版 / win-unpacked，体积大且可重建）
+release/
+
+# 本地打包调试用临时 userData（ASMRRPLAYER_USER_DATA_DIR）
+.asmrrplayer-test-data/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Electron
+.cache/
+
+# Better SQLite
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Screenshots (UI reference, not code)
+/screenshots/
+/.screenshots/
+
+# Env
+.env
+.env.local
+.env.*.local
+
+# TypeScript
+*.tsbuildinfo
+
+# Optional: npm publish
+.npmrc
+
+# Trae 分享包等工具临时产物（体积大，不纳入版本库）
+.trae-html-share-packages/

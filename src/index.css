@@ -1,0 +1,316 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ========= Material 3 颜色系统 ========= */
+/* Tailwind 所有颜色指向这里的 CSS 变量 — 主题切换只改这里！ */
+
+/* 暗色主题（默认） */
+:root,
+.dark {
+  /* Surface 层级 */
+  --surface: #1c1b1f;
+  --surface-rgb: 28 27 31;
+  --surface-dim: #141218;
+  --surface-dim-rgb: 20 18 24;
+  --surface-bright: #3b383e;
+  --surface-bright-rgb: 59 56 62;
+  --surface-container-lowest: #0f0d13;
+  --surface-container-lowest-rgb: 15 13 19;
+  --surface-container-low: #211f26;
+  --surface-container-low-rgb: 33 31 38;
+  --surface-container: #48454a;
+  --surface-container-rgb: 72 69 74;
+  --surface-container-high: #504d52;
+  --surface-container-high-rgb: 80 77 82;
+  --surface-container-highest: #5b585e;
+  --surface-container-highest-rgb: 91 88 94;
+
+  /* Primary */
+  --primary: #d0bcff;
+  --primary-rgb: 208 188 255;
+  --on-primary: #381e72;
+  --on-primary-rgb: 56 30 114;
+  --primary-container: #4f378b;
+  --primary-container-rgb: 79 55 139;
+  --on-primary-container: #eaddff;
+  --on-primary-container-rgb: 234 221 255;
+
+  /* Secondary */
+  --secondary: #ccc2dc;
+  --secondary-rgb: 204 194 220;
+  --on-secondary: #332d41;
+  --on-secondary-rgb: 51 45 65;
+  --secondary-container: #4a4458;
+  --secondary-container-rgb: 74 68 88;
+  --on-secondary-container: #e8def8;
+  --on-secondary-container-rgb: 232 222 248;
+
+  /* Tertiary */
+  --tertiary: #efb8c8;
+  --tertiary-rgb: 239 184 200;
+  --on-tertiary: #492532;
+  --on-tertiary-rgb: 73 37 50;
+  --tertiary-container: #633b48;
+  --tertiary-container-rgb: 99 59 72;
+  --on-tertiary-container: #ffd8e4;
+  --on-tertiary-container-rgb: 255 216 228;
+
+  /* Error */
+  --error: #f2b8b5;
+  --error-rgb: 242 184 181;
+  --on-error: #601410;
+  --on-error-rgb: 96 20 16;
+  --error-container: #8c1d18;
+  --error-container-rgb: 140 29 24;
+  --on-error-container: #f9dedc;
+  --on-error-container-rgb: 249 222 220;
+
+  /* On-surface 文字色 */
+  --on-surface: #e6e1e5;
+  --on-surface-rgb: 230 225 229;
+  --on-surface-variant: #cac4d0;
+  --on-surface-variant-rgb: 202 196 208;
+
+  /* Outline 边框色 */
+  --outline: #938f99;
+  --outline-rgb: 147 143 153;
+  --outline-variant: #49454f;
+  --outline-variant-rgb: 73 69 79;
+
+  /* 全局 text-color（给 select/button 等原生控件） */
+  color-scheme: dark;
+  color: var(--on-surface);
+}
+
+/* 亮色主题 */
+.light {
+  --surface: #fef7ff;
+  --surface-rgb: 254 247 255;
+  --surface-dim: #ded8e1;
+  --surface-dim-rgb: 222 216 225;
+  --surface-bright: #ffffff;
+  --surface-bright-rgb: 255 255 255;
+  --surface-container-lowest: #ffffff;
+  --surface-container-lowest-rgb: 255 255 255;
+  --surface-container-low: #f3edf7;
+  --surface-container-low-rgb: 243 237 247;
+  --surface-container: #e9e0f0;
+  --surface-container-rgb: 233 224 240;
+  --surface-container-high: #e3daf0;
+  --surface-container-high-rgb: 227 218 240;
+  --surface-container-highest: #dcd3e6;
+  --surface-container-highest-rgb: 220 211 230;
+
+  --primary: #6750a4;
+  --primary-rgb: 103 80 164;
+  --on-primary: #ffffff;
+  --on-primary-rgb: 255 255 255;
+  --primary-container: #eaddff;
+  --primary-container-rgb: 234 221 255;
+  --on-primary-container: #21005d;
+  --on-primary-container-rgb: 33 0 93;
+
+  --secondary: #625b71;
+  --secondary-rgb: 98 91 113;
+  --on-secondary: #ffffff;
+  --on-secondary-rgb: 255 255 255;
+  --secondary-container: #e8def8;
+  --secondary-container-rgb: 232 222 248;
+  --on-secondary-container: #1d192b;
+  --on-secondary-container-rgb: 29 25 43;
+
+  --tertiary: #7d5260;
+  --tertiary-rgb: 125 82 96;
+  --on-tertiary: #ffffff;
+  --on-tertiary-rgb: 255 255 255;
+  --tertiary-container: #ffd8e4;
+  --tertiary-container-rgb: 255 216 228;
+  --on-tertiary-container: #31111d;
+  --on-tertiary-container-rgb: 49 17 29;
+
+  --error: #b3261e;
+  --error-rgb: 179 38 30;
+  --on-error: #ffffff;
+  --on-error-rgb: 255 255 255;
+  --error-container: #f9dedc;
+  --error-container-rgb: 249 222 220;
+  --on-error-container: #410e0b;
+  --on-error-container-rgb: 65 14 11;
+
+  --on-surface: #1d1b20;
+  --on-surface-rgb: 29 27 32;
+  --on-surface-variant: #49454f;
+  --on-surface-variant-rgb: 73 69 79;
+
+  --outline: #79747e;
+  --outline-rgb: 121 116 126;
+  --outline-variant: #cac4d0;
+  --outline-variant-rgb: 202 196 208;
+
+  color-scheme: light;
+  color: var(--on-surface);
+}
+
+/* ========= 基础样式 ========= */
+* {
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+body {
+  font-family: 'Noto Sans SC', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background-color: var(--surface);
+  color: var(--on-surface);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* 原生 select/input/textarea 继承主题色 */
+select, input, textarea {
+  color: inherit;
+}
+/* Windows <option> 强制跟随主题色（否则被系统亮色覆盖） */
+select option {
+  background-color: var(--surface-container);
+  color: var(--on-surface);
+}
+
+/* ========= 滚动条 ========= */
+/* 轨道 + 滑块用 CSS 变量 — 主题切换时自动适配 */
+:root, .dark {
+  --scrollbar-track: #2a282c;
+  --scrollbar-thumb: #6e6a72;
+  --scrollbar-thumb-hover: #938f99;
+}
+.light {
+  --scrollbar-track: #e9e0f0;
+  --scrollbar-thumb: #c2b8cc;
+  --scrollbar-thumb-hover: #9d95a7;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+  border-radius: 6px;
+  margin: 4px 2px; /* 轨道四周留白 — 让轨道不贴边 */
+}
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 6px;
+  border: 2px solid var(--scrollbar-track); /* 用同色边框"缩进"滑块, 视觉上更精致 */
+}
+::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-thumb-hover); }
+::-webkit-scrollbar-thumb:active { background: var(--scrollbar-thumb-hover); }
+
+/* Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+/* ========= Material 3 组件类 ========= */
+.m3-surface {
+  background-color: var(--surface-container);
+  border-radius: 16px;
+}
+.m3-surface-low {
+  background-color: var(--surface-container-low);
+  border-radius: 16px;
+}
+
+.m3-icon-button {
+  width: 40px;
+  height: 40px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: var(--on-surface-variant);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.m3-icon-button:hover {
+  background-color: color-mix(in srgb, var(--on-surface) 8%, transparent);
+  color: var(--on-surface);
+}
+.m3-icon-button:active {
+  background-color: color-mix(in srgb, var(--on-surface) 12%, transparent);
+}
+
+.m3-button {
+  padding: 10px 24px;
+  border-radius: 20px;
+  font-weight: 500;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+.m3-button-filled {
+  background-color: var(--primary);
+  color: var(--on-primary);
+  border: none;
+}
+.m3-button-filled:hover { filter: brightness(1.08); }
+
+.m3-search {
+  background-color: var(--surface-container);
+  border-radius: 28px;
+  padding: 8px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: background-color 0.15s ease;
+}
+.m3-search:focus-within {
+  background-color: var(--surface-container-high);
+}
+.m3-search input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--on-surface);
+  font-size: 14px;
+}
+.m3-search input::placeholder { color: var(--on-surface-variant); }
+
+/* ========= 动画 ========= */
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.spin { animation: spin 2s linear infinite; }
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.animate-fade-in { animation: fadeIn 0.25s ease-out; }
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-slide-down { animation: slideDown 0.2s ease-out; overflow: hidden; }
+
+@keyframes expandHeight {
+  from { opacity: 0; max-height: 0; }
+  to { opacity: 1; max-height: 2000px; }
+}
+.animate-expand { animation: expandHeight 0.3s ease-out; overflow: hidden; }
+
+.chevron-expand { transition: transform 0.2s ease; }
+.chevron-expand.open { transform: rotate(180deg); }
