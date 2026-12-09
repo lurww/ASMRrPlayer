@@ -4,6 +4,22 @@
 
 ## [Unreleased]
 
+### 修复
+
+- 修复本地库、我的收听、设置页共 8 处悬停与状态标签因 `surface-container-bright` 颜色键不存在而不生效的问题，改用 `surface-container-high` / `surface-container-highest`
+- 修复 `text-on-primary`、`text-on-secondary`、`text-on-tertiary`、`text-on-error` 及其 container 变体因 Tailwind 颜色键嵌套方式缺失而不生成样式的问题：`tailwind.config.cjs` 补齐顶层 on-color 别名，主色按钮、标签与图标恢复正确的对比色
+- 新增 `success` / `warning` 双主题语义色，并替换下载完成、下载暂停进度条、作品评分、收藏星级、已登录徽章共 7 处 `green/amber/yellow` 调色板色，状态色在亮暗主题下都能保证对比度
+- 修复亮色主题下 3 处主色图标硬编码深紫 `#381e72`、2 处封面占位图标硬编码白色、1 处空态图标硬编码灰色导致的对比度不足问题，统一改用 `currentColor` + `text-on-primary` / `text-on-surface-variant` 主题变量
+- 可访问性整改：设置页 10 个开关改为原生 `role="switch"` 按钮，可 Tab 聚焦并用空格/回车切换；本地库、收听历史、发现、作品文件树的可点击行/卡片支持键盘激活并显示焦点环；预览弹层补齐 `role="dialog"` / `aria-modal` / 焦点陷阱与关闭按钮名称；排序下拉框恢复可见焦点边框
+
+### 优化
+
+- 字号规范收敛：22 处用在提示文字、小控件、时间/序号上的 `text-[10px]` 提升为 `text-[11px]`；10px 仅保留给徽章、封面角标与头像首字母等 14 处角标场景
+- 圆角语义统一：6 处 `rounded-2xl` 改为像素一致的 `rounded-lg`（16px），22 处输入框 / 小图标按钮 / 骨架条 / 预览媒体按规范改为 `rounded-md` / `rounded-sm` / `rounded-lg`；容器与控件只用 8 / 12 / 16 / 28 / full 五档，徽章等角标继续使用 4px
+- 界面走查整改：4 处封面缩略图圆角由 28px 改为规范的 16px；移除 3 处主按钮的悬停位移与点击缩放，悬停只保留亮度与阴影反馈
+- 可访问性增强：更新进度、库扫描进度、撤销提示加 `role="status"`，播放错误加 `role="alert"`；睡眠定时、A-B、播放队列、加入列表菜单支持 Escape 关闭；新增全局 `focus-visible` 焦点样式与 `prefers-reduced-motion` 动效降级
+- 间距与阴影规范收敛：14 处 20 / 36px 间距归一到 16 / 24 / 32px，确立「4/8/12/16/24/32/48 布局 + 2/6/10 微间距」两级规则；移除 15 处非浮层阴影（logo、缩略图、播放按钮、拖拽点、开关滑块），阴影只保留在对话框、菜单、toast 与大封面
+
 ## [0.1.9] - 2026-12-05
 
 ### 新增

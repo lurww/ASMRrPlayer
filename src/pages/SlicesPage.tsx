@@ -117,7 +117,7 @@ export default function SlicesPage() {
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <div>
         <h2 className="text-xl font-bold text-on-surface">切片记录</h2>
         <p className="text-xs text-on-surface-variant mt-1">
@@ -138,7 +138,7 @@ export default function SlicesPage() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="搜索曲目 / 切片名称"
-            className="w-full pl-9 pr-8 py-2 rounded-full bg-surface-container text-sm text-on-surface placeholder:text-on-surface-variant/70 outline-none focus:ring-1 focus:ring-primary/40"
+            className="w-full pl-8 pr-8 py-2 rounded-full bg-surface-container text-sm text-on-surface placeholder:text-on-surface-variant/70 outline-none focus:ring-1 focus:ring-primary/40"
           />
           {query && (
             <button
@@ -205,7 +205,7 @@ export default function SlicesPage() {
                           type="button"
                           onClick={() => { if (g.track) void playSegmentOf(g.track, seg.id); }}
                           disabled={!playable || isEditing}
-                          className={`flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-[10px] disabled:cursor-not-allowed ${
+                          className={`flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-[11px] disabled:cursor-not-allowed ${
                             playable ? 'bg-primary-container text-on-primary-container' : 'bg-surface-container text-on-surface-variant'
                           }`}
                           title={playable ? '从这个切片开始播放（并循环该区间）' : '曲目信息缺失，无法播放'}
@@ -223,7 +223,7 @@ export default function SlicesPage() {
                               if (e.key === 'Enter') { e.preventDefault(); commitRename(); }
                               else if (e.key === 'Escape') { e.preventDefault(); setEditing(null); }
                             }}
-                            className="flex-1 min-w-0 bg-surface-container rounded px-2 py-1 text-xs text-on-surface outline-none ring-1 ring-primary/50"
+                            className="flex-1 min-w-0 bg-surface-container rounded-md px-2 py-1 text-xs text-on-surface outline-none ring-1 ring-primary/50"
                             placeholder="切片名称"
                           />
                         ) : (
@@ -242,14 +242,14 @@ export default function SlicesPage() {
                           {fmtTime(seg.start)}–{fmtTime(seg.end)}
                         </span>
                         {fmtDate(seg.createdAt) && (
-                          <span className="text-[10px] text-on-surface-variant/70 flex-shrink-0">
+                          <span className="text-[11px] text-on-surface-variant/70 flex-shrink-0">
                             {fmtDate(seg.createdAt)}
                           </span>
                         )}
                         <button
                           type="button"
                           onClick={() => setEditing({ key: g.key, id: seg.id, value: seg.name })}
-                          className="w-6 h-6 rounded text-[11px] text-on-surface-variant hover:text-on-surface transition-colors flex-shrink-0"
+                          className="w-6 h-6 rounded-sm text-[11px] text-on-surface-variant hover:text-on-surface transition-colors flex-shrink-0"
                           title="重命名切片"
                         >
                           ✎
@@ -257,7 +257,7 @@ export default function SlicesPage() {
                         <button
                           type="button"
                           onClick={() => removeSegmentByKey(g.key, seg.id)}
-                          className="w-6 h-6 rounded text-[11px] text-on-surface-variant hover:text-error transition-colors flex-shrink-0"
+                          className="w-6 h-6 rounded-sm text-[11px] text-on-surface-variant hover:text-error transition-colors flex-shrink-0"
                           title="删除这个切片"
                         >
                           ✕

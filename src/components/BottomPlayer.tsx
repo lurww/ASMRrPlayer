@@ -58,7 +58,7 @@ export default function BottomPlayer() {
       {/* 在线音源无法接效果链：轻提示一次，避免误以为均衡器失效 */}
       {!error && effectsNotice && (
         <div className="absolute -top-10 left-0 right-0 flex justify-center px-4 pointer-events-none">
-          <div className="pointer-events-auto flex items-center gap-3 max-w-2xl w-full px-4 py-2 rounded-lg bg-surface-container-high text-on-surface-variant text-xs shadow-lg border border-outline-variant/50">
+          <div role="status" className="pointer-events-auto flex items-center gap-3 max-w-2xl w-full px-4 py-2 rounded-lg bg-surface-container-high text-on-surface-variant text-xs shadow-lg border border-outline-variant/50">
             <span className="flex-1 truncate">
               {effectsNotice} 未开放跨域，均衡器 / 频谱等效果已自动跳过
             </span>
@@ -76,7 +76,7 @@ export default function BottomPlayer() {
       {/* 播放错误提示 — 悬浮在播放条上方，不改变布局 */}
       {error && (
         <div className="absolute -top-12 left-0 right-0 flex justify-center px-4 pointer-events-none">
-          <div className="pointer-events-auto flex items-center gap-3 max-w-2xl w-full px-4 py-2 rounded-lg bg-error-container text-on-error-container text-xs shadow-lg">
+          <div role="alert" className="pointer-events-auto flex items-center gap-3 max-w-2xl w-full px-4 py-2 rounded-lg bg-error-container text-on-error-container text-xs shadow-lg">
             <span className="flex-1 truncate" title={error}>⚠️ {error}</span>
             <button
               onClick={dismissError}
@@ -98,7 +98,7 @@ export default function BottomPlayer() {
           className="flex items-center gap-3 min-w-0 text-left rounded-lg px-1 py-1 -mx-1 transition-colors hover:bg-surface-container-high disabled:cursor-default disabled:hover:bg-transparent"
           title={currentTrack ? '打开正在播放页面' : undefined}
         >
-          <div className="w-14 h-14 rounded-lg overflow-hidden flex-shrink-0 bg-surface-container-highest shadow-sm">
+          <div className="w-14 h-14 rounded-lg overflow-hidden flex-shrink-0 bg-surface-container-highest">
             {currentTrack && coverUrl ? (
               <img
                 src={coverUrl}
@@ -191,7 +191,7 @@ export default function BottomPlayer() {
             <button
               onClick={toggle}
               disabled={!currentTrack}
-              className="w-11 h-11 rounded-full bg-primary flex items-center justify-center hover:brightness-105 transition-all shadow-md disabled:opacity-40 disabled:cursor-not-allowed"
+              className="w-11 h-11 rounded-full bg-primary flex items-center justify-center hover:brightness-105 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
               title={isPlaying ? '暂停' : '播放'}
             >
               {isPlaying ? (
@@ -267,7 +267,7 @@ export default function BottomPlayer() {
                       }
                     }}
                     placeholder="mm:ss 或秒数"
-                    className="w-24 bg-surface-container text-on-surface text-xs tabular-nums rounded px-2 py-1 border border-outline-variant focus:border-primary focus:outline-none"
+                    className="w-24 bg-surface-container text-on-surface text-xs tabular-nums rounded-md px-2 py-1 border border-outline-variant focus:border-primary focus:outline-none"
                   />
                   <button
                     type="button"
@@ -368,8 +368,13 @@ function SleepTimerButton() {
     const onDown = (e: PointerEvent) => {
       if (!wrapRef.current?.contains(e.target as Node)) setOpen(false);
     };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
     document.addEventListener('pointerdown', onDown);
-    return () => document.removeEventListener('pointerdown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
   }, [open]);
 
   const active = sleepMode !== null;
@@ -394,7 +399,7 @@ function SleepTimerButton() {
         }
       >
         <span className="text-base leading-none">🌙</span>
-        {active && <span className="text-[10px] leading-none tabular-nums">{label}</span>}
+        {active && <span className="text-[11px] leading-none tabular-nums">{label}</span>}
       </button>
 
       {open && (
@@ -490,8 +495,13 @@ function QueueButton() {
     const onDown = (e: PointerEvent) => {
       if (!wrapRef.current?.contains(e.target as Node)) setOpen(false);
     };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
     document.addEventListener('pointerdown', onDown);
-    return () => document.removeEventListener('pointerdown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
   }, [open]);
 
   return (
@@ -545,7 +555,7 @@ function QueueButton() {
                     className="flex-1 min-w-0 flex items-center gap-2 text-left"
                     title="跳到这里播放"
                   >
-                    <span className={`w-5 text-right text-[10px] tabular-nums ${isCurrent ? 'text-primary' : 'text-on-surface-variant'}`}>
+                    <span className={`w-5 text-right text-[11px] tabular-nums ${isCurrent ? 'text-primary' : 'text-on-surface-variant'}`}>
                       {isCurrent && isPlaying ? '▶' : i + 1}
                     </span>
                     <span className={`truncate text-xs ${isCurrent ? 'text-primary font-medium' : 'text-on-surface'}`}>
@@ -557,7 +567,7 @@ function QueueButton() {
                     onClick={() => moveQueueItem(i, i - 1)}
                     disabled={i === 0}
                     title="上移"
-                    className="w-6 h-6 rounded text-[10px] text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                    className="w-6 h-6 rounded-sm text-[11px] text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                   >
                     ↑
                   </button>
@@ -566,7 +576,7 @@ function QueueButton() {
                     onClick={() => moveQueueItem(i, i + 1)}
                     disabled={i === queue.length - 1}
                     title="下移"
-                    className="w-6 h-6 rounded text-[10px] text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                    className="w-6 h-6 rounded-sm text-[11px] text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                   >
                     ↓
                   </button>
@@ -574,7 +584,7 @@ function QueueButton() {
                     type="button"
                     onClick={() => removeQueueItem(i)}
                     title="从队列移除"
-                    className="w-6 h-6 rounded text-[10px] text-on-surface-variant hover:bg-surface-container-high hover:text-error transition-colors"
+                    className="w-6 h-6 rounded-sm text-[11px] text-on-surface-variant hover:bg-surface-container-high hover:text-error transition-colors"
                   >
                     ✕
                   </button>
@@ -583,7 +593,7 @@ function QueueButton() {
             })
           )}
 
-          <p className="px-2 py-1.5 mt-1 text-[10px] text-on-surface-variant border-t border-outline-variant/40">
+          <p className="px-2 py-1.5 mt-1 text-[11px] text-on-surface-variant border-t border-outline-variant/40">
             追加曲目：在曲目旁点「＋」→ 加入正在播放队列
           </p>
         </div>
@@ -612,8 +622,13 @@ function AbLoopButton() {
     const onDown = (e: PointerEvent) => {
       if (!wrapRef.current?.contains(e.target as Node)) setOpen(false);
     };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
     document.addEventListener('pointerdown', onDown);
-    return () => document.removeEventListener('pointerdown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
   }, [open]);
 
   const active = abLoop !== null;
@@ -629,7 +644,7 @@ function AbLoopButton() {
         type="button"
         disabled={!hasTrack}
         onClick={() => setOpen((v) => !v)}
-        className={`h-6 px-1.5 rounded text-[10px] tabular-nums border transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
+        className={`h-6 px-1.5 rounded-sm text-[11px] tabular-nums border transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
           active
             ? 'border-secondary text-secondary'
             : 'border-outline-variant/50 text-on-surface-variant hover:text-on-surface'
@@ -666,7 +681,7 @@ function AbLoopButton() {
           >
             清除循环
           </button>
-          <p className="px-2 py-1 text-[10px] leading-relaxed text-on-surface-variant">
+          <p className="px-2 py-1 text-[11px] leading-relaxed text-on-surface-variant">
             播放到 B 点会自动跳回 A 点，按曲目记住
           </p>
 
@@ -692,14 +707,14 @@ function AbLoopButton() {
                     title="播放这个切片"
                   >
                     <span className="text-[11px] text-on-surface truncate">{s.name}</span>
-                    <span className="text-[10px] text-on-surface-variant tabular-nums flex-shrink-0">
+                    <span className="text-[11px] text-on-surface-variant tabular-nums flex-shrink-0">
                       {formatTime(s.start)}–{formatTime(s.end)}
                     </span>
                   </button>
                   <button
                     type="button"
                     onClick={() => removeSegment(s.id)}
-                    className="w-5 h-5 rounded text-[10px] text-on-surface-variant hover:text-error transition-colors flex-shrink-0"
+                    className="w-5 h-5 rounded-sm text-[11px] text-on-surface-variant hover:text-error transition-colors flex-shrink-0"
                     title="删除切片"
                   >
                     ✕
@@ -834,7 +849,7 @@ export function ProgressBar({ duration, currentTime, onSeek, abLoop, onSetPointA
       />
       {/* 拖拽点：悬停出现，拖拽时放大 */}
       <div
-        className={`absolute top-1/2 bg-primary rounded-full -translate-x-1/2 -translate-y-1/2 shadow-md transition-all ${
+        className={`absolute top-1/2 bg-primary rounded-full -translate-x-1/2 -translate-y-1/2 transition-all ${
           dragging
             ? 'w-4 h-4 opacity-100'
             : 'w-3.5 h-3.5 opacity-0 group-hover:opacity-100'

@@ -466,9 +466,9 @@ export default function FavouritesPanel() {
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
           {Array.from({ length: 10 }).map((_, i) => (
             <div key={i} className="space-y-3 animate-pulse">
-              <div className="aspect-square rounded-xl bg-surface-container" />
-              <div className="h-3 w-3/4 bg-surface-container rounded" />
-              <div className="h-2 w-1/2 bg-surface-container rounded" />
+              <div className="aspect-square rounded-lg bg-surface-container" />
+              <div className="h-3 w-3/4 bg-surface-container rounded-sm" />
+              <div className="h-2 w-1/2 bg-surface-container rounded-sm" />
             </div>
           ))}
         </div>
@@ -523,7 +523,7 @@ export default function FavouritesPanel() {
                     {[1, 2, 3, 4, 5].map((n) => (
                       <span
                         key={n}
-                        className={n <= Math.round(w.userRating ?? 0) ? 'text-amber-500' : 'text-outline-variant/40'}
+                        className={n <= Math.round(w.userRating ?? 0) ? 'text-warning' : 'text-outline-variant/40'}
                       >
                         ★
                       </span>

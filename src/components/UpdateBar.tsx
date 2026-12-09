@@ -24,7 +24,7 @@ export default function UpdateBar() {
   return (
     <div className="flex-shrink-0 border-b border-primary/25 bg-gradient-to-r from-primary-container/85 via-primary-container/55 to-surface-container/70">
       <div className="flex items-center gap-3 px-6 py-2.5">
-        <div className="relative flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-primary text-on-primary shadow-md">
+        <div className="relative flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-primary text-on-primary">
           <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M12 19V5" />
             <path d="m5 12 7-7 7 7" />
@@ -32,7 +32,7 @@ export default function UpdateBar() {
           {finished && <span className="absolute inset-0 animate-ping rounded-full bg-primary/40" />}
         </div>
 
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1" role="status" aria-live="polite">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
             <span className="text-sm font-semibold text-on-primary-container">{updateSummary(status)}</span>
             {status.state === 'downloading' && (
@@ -72,7 +72,7 @@ export default function UpdateBar() {
         {finished && (
           <button
             onClick={() => { void install(); }}
-            className="group relative flex-shrink-0 overflow-hidden rounded-full bg-primary px-4 py-1.5 text-xs font-semibold text-on-primary shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:brightness-110 active:translate-y-0 active:scale-95"
+            className="group relative flex-shrink-0 overflow-hidden rounded-full bg-primary px-4 py-1.5 text-xs font-semibold text-on-primary transition-all duration-200 hover:brightness-110"
           >
             <span className="flex items-center gap-1.5">
               <svg
@@ -101,7 +101,7 @@ export default function UpdateBar() {
 
       {expanded && notes && (
         <div className="px-6 pb-3">
-          <div className="max-h-44 overflow-y-auto rounded-xl border border-outline-variant/50 bg-surface/85 p-3 shadow-inner">
+          <div className="max-h-44 overflow-y-auto rounded-xl border border-outline-variant/50 bg-surface/85 p-3">
             <ReleaseNotes text={notes} />
           </div>
         </div>

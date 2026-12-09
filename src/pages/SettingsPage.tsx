@@ -33,7 +33,7 @@ export default function SettingsPage() {
             className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-left text-sm transition-all ${
               activeTab === tab.id
                 ? 'bg-primary-container text-on-primary-container font-medium'
-                : 'text-on-surface-variant hover:bg-surface-container-bright hover:text-on-surface'
+                : 'text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface'
             }`}
           >
             <span>{tab.icon}</span>
@@ -223,7 +223,7 @@ function OnlineAccountSettings() {
                   登录于 {new Date(auth.loggedInAt).toLocaleString('zh-CN')}
                 </p>
               </div>
-              <span className="px-2 py-1 rounded-full text-xs bg-green-500/20 text-green-700">
+              <span className="px-2 py-1 rounded-full text-xs bg-success/10 text-success">
                 已登录
               </span>
             </div>
@@ -347,7 +347,7 @@ function AppearanceSettings() {
             <button
               key={option.id}
               onClick={() => setTheme(option.id as 'dark' | 'light')}
-              className={`flex items-center gap-2 px-5 py-3 rounded-lg border transition-all ${
+              className={`flex items-center gap-2 px-4 py-3 rounded-lg border transition-all ${
                 theme === option.id
                   ? 'bg-primary-container border-primary text-on-primary-container'
                   : 'border-outline-variant text-on-surface-variant hover:border-outline'
@@ -831,7 +831,7 @@ function SkipSecondsInput({ value, onCommit }: { value: number; onCommit: (v: nu
       onKeyDown={(e) => {
         if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
       }}
-      className="w-16 bg-surface-container rounded px-2 py-1 border border-outline-variant text-on-surface"
+      className="w-16 bg-surface-container rounded-md px-2 py-1 border border-outline-variant text-on-surface"
     />
   );
 }
@@ -891,7 +891,7 @@ function AudioEffectsSettings() {
           onChange={(v) => apply({ equalizerEnabled: v })}
         />
 
-        <div className={`m3-surface p-5 transition-opacity ${enabled ? '' : 'opacity-50'}`}>
+        <div className={`m3-surface p-6 transition-opacity ${enabled ? '' : 'opacity-50'}`}>
           <div className="grid grid-cols-5 gap-4">
             {EQ_BANDS.map((band, i) => {
               const value = gains[i] ?? 0;
@@ -955,7 +955,7 @@ function AudioEffectsSettings() {
           checked={reverbEnabled}
           onChange={(v) => apply({ reverbEnabled: v })}
         />
-        <div className={`m3-surface p-5 space-y-5 transition-opacity ${reverbEnabled ? '' : 'opacity-50'}`}>
+        <div className={`m3-surface p-6 space-y-6 transition-opacity ${reverbEnabled ? '' : 'opacity-50'}`}>
           <label className="block text-sm">
             <div className="flex items-center justify-between">
               <span>干湿混合</span>
@@ -997,7 +997,7 @@ function AudioEffectsSettings() {
           checked={surroundEnabled}
           onChange={(v) => apply({ surroundEnabled: v })}
         />
-        <div className={`m3-surface p-5 transition-opacity ${surroundEnabled ? '' : 'opacity-50'}`}>
+        <div className={`m3-surface p-6 transition-opacity ${surroundEnabled ? '' : 'opacity-50'}`}>
           <label className="block text-sm">
             <div className="flex items-center justify-between">
               <span>环绕强度</span>
@@ -1026,7 +1026,7 @@ function AudioEffectsSettings() {
           checked={gainEnabled}
           onChange={(v) => apply({ gainEnabled: v })}
         />
-        <div className="m3-surface p-5 space-y-5">
+        <div className="m3-surface p-6 space-y-6">
           <label className={`block text-sm transition-opacity ${gainEnabled ? '' : 'opacity-50'}`}>
             <div className="flex items-center justify-between">
               <span>增益</span>
@@ -1092,7 +1092,7 @@ function SubtitleSettings() {
           </p>
           <div className="flex items-center gap-3">
             <span className="text-sm">模型状态:</span>
-            <span className="px-2 py-1 rounded text-xs bg-surface-container-bright text-on-surface-variant">
+            <span className="px-2 py-1 rounded text-xs bg-surface-container-highest text-on-surface-variant">
               未下载
             </span>
             <button className="m3-button text-sm ml-auto">下载模型</button>
@@ -1159,7 +1159,7 @@ function AiTranslationSettings() {
           <span className={`px-2 py-1 rounded text-xs ${
             status?.configured
               ? 'bg-primary-container text-on-primary-container'
-              : 'bg-surface-container-bright text-on-surface-variant'
+              : 'bg-surface-container-highest text-on-surface-variant'
           }`}>
             {status?.configured ? `已配置 ${status.hint}` : '未配置'}
           </span>
@@ -1235,8 +1235,8 @@ function AboutPage() {
   return (
     <div className="w-full space-y-6">
       <div className="text-center py-8">
-        <div className="w-20 h-20 mx-auto rounded-2xl bg-primary flex items-center justify-center mb-4">
-          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#381e72" strokeWidth="2">
+        <div className="w-20 h-20 mx-auto rounded-lg bg-primary text-on-primary flex items-center justify-center mb-4">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
             <path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z" />
           </svg>
@@ -1266,7 +1266,7 @@ function AboutPage() {
           <button
             onClick={() => { void checkUpdate(true); }}
             disabled={checking}
-            className="group inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-medium text-on-primary shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:brightness-110 active:translate-y-0 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0 disabled:hover:shadow-sm"
+            className="group inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-medium text-on-primary transition-all duration-200 hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <svg
               className={`h-4 w-4 ${checking ? 'animate-spin' : 'transition-transform duration-500 group-hover:rotate-180'}`}
@@ -1296,7 +1296,7 @@ function AboutPage() {
         {updateStatus.state === 'downloaded' && (
           <button
             onClick={() => { void installUpdate(); }}
-            className="group relative overflow-hidden rounded-full bg-primary px-5 py-2 text-sm font-semibold text-on-primary shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:brightness-110 active:translate-y-0 active:scale-95"
+            className="group relative overflow-hidden rounded-full bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition-all duration-200 hover:brightness-110"
           >
             <span className="flex items-center gap-2">
               <svg
@@ -1352,23 +1352,27 @@ function ToggleSetting({ label, description, checked, onChange }: {
   label: string; description?: string; checked: boolean; onChange: (v: boolean) => void;
 }) {
   return (
-    <label className="flex items-start justify-between gap-4 cursor-pointer group">
+    <div className="flex items-start justify-between gap-4">
       <div>
         <p className="text-sm text-on-surface">{label}</p>
         {description && <p className="text-xs text-on-surface-variant mt-0.5">{description}</p>}
       </div>
-      <div
-        className={`relative w-11 h-6 rounded-full transition-colors flex-shrink-0 mt-0.5 ${
+      <button
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        aria-label={label}
+        onClick={() => onChange(!checked)}
+        className={`relative w-11 h-6 rounded-full transition-colors flex-shrink-0 mt-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface ${
           checked ? 'bg-primary' : 'bg-surface-bright'
         }`}
-        onClick={() => onChange(!checked)}
       >
-        <div
-          className={`absolute top-0.5 w-5 h-5 rounded-full bg-on-surface shadow transition-transform ${
+        <span
+          className={`absolute top-0.5 w-5 h-5 rounded-full bg-on-surface transition-transform ${
             checked ? 'translate-x-5' : 'translate-x-0.5'
           }`}
         />
-      </div>
-    </label>
+      </button>
+    </div>
   );
 }

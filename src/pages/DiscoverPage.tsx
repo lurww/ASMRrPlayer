@@ -11,6 +11,7 @@ import { progressLabel } from '../lib/reviewCache';
 import WorkDetailPage from './WorkDetailPage';
 import FavouritesPanel from './FavouritesPanel';
 import { isWorkIdTerm, normalizeSearchTerms } from '../lib/multiSearch';
+import { activateOnKeyDown } from '../lib/a11y';
 import DlsiteEmbed from '../components/DlsiteEmbed';
 import { topTags } from '../lib/tags';
 import type { AsmrOneWorkDetails, AsmrOneAuth } from '../env.d';
@@ -330,13 +331,13 @@ export default function DiscoverPage() {
       {/* === 骨架屏 === */}
       {isInitialLoading && !(isDlsite ? dlsiteError : loadError) && (
         <section className="space-y-4">
-          <div className="h-8 w-48 bg-surface-container rounded animate-pulse" />
+          <div className="h-8 w-48 bg-surface-container rounded-sm animate-pulse" />
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
             {Array.from({ length: 10 }).map((_, i) => (
               <div key={i} className="space-y-3">
-                <div className="aspect-square rounded-xl bg-surface-container animate-pulse" />
-                <div className="h-4 w-3/4 bg-surface-container rounded animate-pulse" />
-                <div className="h-3 w-1/2 bg-surface-container rounded animate-pulse" />
+                <div className="aspect-square rounded-lg bg-surface-container animate-pulse" />
+                <div className="h-4 w-3/4 bg-surface-container rounded-sm animate-pulse" />
+                <div className="h-3 w-1/2 bg-surface-container rounded-sm animate-pulse" />
               </div>
             ))}
           </div>
@@ -536,8 +537,14 @@ function DlsiteWorkCard({ item, onClick }: { item: DlsiteSearchItem; onClick: ()
   const volume = item.dlCount != null ? `销量 ${item.dlCount.toLocaleString()}` : '';
 
   return (
-    <div className="group cursor-pointer" onClick={onClick}>
-      <div className="aspect-square rounded-xl overflow-hidden mb-3 relative bg-surface-container group-hover:scale-[1.02] transition-transform">
+    <div
+      role="button"
+      tabIndex={0}
+      className="group cursor-pointer clickable-row"
+      onClick={onClick}
+      onKeyDown={activateOnKeyDown(onClick)}
+    >
+      <div className="aspect-square rounded-lg overflow-hidden mb-3 relative bg-surface-container group-hover:scale-[1.02] transition-transform">
         {item.coverUrl ? (
           <img
             src={item.coverUrl}
@@ -616,8 +623,14 @@ export function WorkCard({
   const hasReviewMark = !!showReview && !!review && (!!review.rating || !!review.progress);
 
   return (
-    <div className="group cursor-pointer" onClick={onClick}>
-      <div className="aspect-square rounded-xl overflow-hidden mb-3 relative bg-surface-container group-hover:scale-[1.02] transition-transform">
+    <div
+      role="button"
+      tabIndex={0}
+      className="group cursor-pointer clickable-row"
+      onClick={onClick}
+      onKeyDown={activateOnKeyDown(onClick)}
+    >
+      <div className="aspect-square rounded-lg overflow-hidden mb-3 relative bg-surface-container group-hover:scale-[1.02] transition-transform">
         {work.mainCoverUrl ? (
           <img
             src={work.mainCoverUrl}
@@ -635,7 +648,7 @@ export function WorkCard({
           </div>
         )}
         <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-colors flex items-center justify-center">
-          <button className="w-12 h-12 rounded-full bg-primary flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-lg">
+          <button type="button" tabIndex={-1} aria-hidden="true" className="w-12 h-12 rounded-full bg-primary flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" className="text-on-primary">
               <path d="M8 5v14l11-7z" />
             </svg>
@@ -650,7 +663,7 @@ export function WorkCard({
       {hasReviewMark && (
         <p className="mt-1 flex items-center gap-1.5 text-[11px] leading-none" title="我的评价">
           {review?.rating ? (
-            <span className="text-amber-500 font-medium">★ {review.rating}</span>
+            <span className="text-warning font-medium">★ {review.rating}</span>
           ) : null}
           {review?.progress ? (
             <span className="text-on-surface-variant">{progressLabel(review.progress)}</span>

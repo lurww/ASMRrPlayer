@@ -16,6 +16,7 @@ import {
   matchesListenFilter,
   type ListenFilter,
 } from '../lib/historyListened';
+import { activateOnKeyDown } from '../lib/a11y';
 
 type Filter = 'all' | 'local' | 'online';
 
@@ -294,8 +295,8 @@ export default function HistoryPage() {
           <div key={i} className="flex items-center gap-4 p-3">
             <div className="w-20 h-20 rounded-lg bg-surface-container" />
             <div className="flex-1 space-y-2">
-              <div className="h-4 w-1/2 bg-surface-container rounded" />
-              <div className="h-3 w-1/3 bg-surface-container rounded" />
+              <div className="h-4 w-1/2 bg-surface-container rounded-sm" />
+              <div className="h-3 w-1/3 bg-surface-container rounded-sm" />
             </div>
           </div>
         ))}
@@ -335,7 +336,7 @@ export default function HistoryPage() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="搜索专辑 / 作品 / 文件名"
-              className="w-full pl-9 pr-8 py-2 rounded-full bg-surface-container text-sm text-on-surface placeholder:text-on-surface-variant/70 outline-none focus:ring-1 focus:ring-primary/40"
+              className="w-full pl-8 pr-8 py-2 rounded-full bg-surface-container text-sm text-on-surface placeholder:text-on-surface-variant/70 outline-none focus:ring-1 focus:ring-primary/40"
             />
             {query && (
               <button
@@ -354,7 +355,7 @@ export default function HistoryPage() {
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as SortBy)}
-                className="bg-surface-container text-on-surface text-sm rounded-lg px-3 py-1.5 border border-outline-variant focus:outline-none"
+                className="bg-surface-container text-on-surface text-sm rounded-lg px-3 py-1.5 border border-outline-variant focus:border-primary focus:outline-none"
               >
                 {SORT_OPTIONS.map(o => (
                   <option key={o.id} value={o.id}>{o.label}</option>
@@ -475,7 +476,7 @@ export default function HistoryPage() {
 
       {/* 操作撤销提示：标记 / 取消已听会改写进度，误点可在这里恢复 */}
       {undoToast && (
-        <div className="fixed bottom-28 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 px-4 py-2.5 rounded-full bg-surface-container-highest text-on-surface shadow-xl border border-outline-variant animate-fade-in">
+        <div role="status" aria-live="polite" className="fixed bottom-28 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 px-4 py-2.5 rounded-full bg-surface-container-highest text-on-surface shadow-xl border border-outline-variant animate-fade-in">
           <span className="text-xs">{undoToast.message}</span>
           <button
             type="button"
@@ -538,12 +539,15 @@ function HistoryGroupRow({
   return (
     <div>
       {/* 主行 */}
+      {/* 行内含操作按钮，不能用 role="button" 覆盖子树语义；用 tabIndex + 键盘激活 */}
       <div
-        className="flex items-center gap-4 p-3 hover:bg-surface-container-bright cursor-pointer transition-colors"
+        tabIndex={0}
+        className="flex items-center gap-4 p-3 hover:bg-surface-container-high cursor-pointer transition-colors clickable-row"
         onClick={onToggle}
+        onKeyDown={activateOnKeyDown(onToggle)}
       >
         {/* 封面 */}
-        <div className="w-20 h-20 flex-shrink-0 rounded-lg bg-gradient-to-br from-primary-container to-secondary-container overflow-hidden flex items-center justify-center shadow-sm">
+        <div className="w-20 h-20 flex-shrink-0 rounded-lg bg-gradient-to-br from-primary-container to-secondary-container text-on-surface-variant overflow-hidden flex items-center justify-center">
           {coverUrl ? (
             <img
               src={coverUrl}
@@ -552,7 +556,7 @@ function HistoryGroupRow({
               onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
             />
           ) : (
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth="1.5">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
               <circle cx="12" cy="12" r="10" />
               <circle cx="12" cy="12" r="3" />
             </svg>
@@ -617,7 +621,7 @@ function HistoryGroupRow({
           )}
           <button
             onClick={(e) => { e.stopPropagation(); onPlay(); }}
-            className="w-9 h-9 rounded-full bg-primary flex items-center justify-center hover:brightness-110 transition-all shadow"
+            className="w-9 h-9 rounded-full bg-primary flex items-center justify-center hover:brightness-110 transition-all"
             title={isOnline ? '打开作品' : '播放专辑'}
           >
             {opening ? (
@@ -665,8 +669,10 @@ function HistoryGroupRow({
                 return (
                   <tr
                     key={e.key}
-                    className="hover:bg-surface-container-bright cursor-pointer transition-colors group"
+                    tabIndex={0}
+                    className="hover:bg-surface-container-high cursor-pointer transition-colors group clickable-row"
                     onClick={() => onEntryClick(e)}
+                    onKeyDown={activateOnKeyDown(() => onEntryClick(e))}
                   >
                     <td className="p-2 pl-6 text-on-surface-variant tabular-nums">{idx + 1}</td>
                     <td className="p-2 min-w-0">

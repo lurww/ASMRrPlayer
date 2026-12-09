@@ -32,7 +32,7 @@ export default class ErrorBoundary extends Component<Props, State> {
     if (this.state.hasError) {
       return (
         <div className="h-full flex items-center justify-center bg-surface p-8">
-          <div className="max-w-md w-full m3-surface rounded-2xl p-8 text-center space-y-4">
+          <div className="max-w-md w-full m3-surface rounded-lg p-8 text-center space-y-4">
             <div className="text-4xl">😵</div>
             <h2 className="text-lg font-semibold text-on-surface">页面渲染出错了</h2>
             <p className="text-sm text-on-surface-variant break-all">

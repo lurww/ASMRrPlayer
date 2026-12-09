@@ -287,7 +287,7 @@ export default function StatsPage() {
         <h2 className="text-xl font-bold text-on-surface">收听统计</h2>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="m3-card p-5 h-28 animate-pulse bg-surface-container rounded-xl" />
+            <div key={i} className="m3-card p-6 h-28 animate-pulse bg-surface-container rounded-xl" />
           ))}
         </div>
       </div>
@@ -479,7 +479,7 @@ function OverviewCard({ icon, value, label, small }: {
   icon: string; value: string; label: string; small?: boolean;
 }) {
   return (
-    <div className="m3-card p-5">
+    <div className="m3-card p-6">
       <div className="flex items-start justify-between">
         <span className="text-2xl">{icon}</span>
       </div>

@@ -20,6 +20,7 @@ import { AUDIO_EXTENSIONS, type Track } from '@shared/types';
 import { useLibraryStore } from '../stores/libraryStore';
 import AddToPlaylistButton from '../components/AddToPlaylistButton';
 import { formatRjCode, averageRating } from '../lib/format';
+import { activateOnKeyDown } from '../lib/a11y';
 
 type DetailTab = 'tracks' | 'description' | 'info';
 
@@ -510,7 +511,7 @@ export default function WorkDetailPage() {
       <section className="flex gap-8">
         {/* 左: 封面 */}
         <div className="flex-shrink-0">
-          <div className="w-72 aspect-square rounded-2xl overflow-hidden bg-surface-container shadow-lg shadow-black/20 relative group">
+          <div className="w-72 aspect-square rounded-lg overflow-hidden bg-surface-container shadow-lg shadow-black/20 relative group">
             {w.mainCoverUrl ? (
               <img
                 src={w.mainCoverUrl}
@@ -680,7 +681,7 @@ export default function WorkDetailPage() {
                       disabled={reviewSaving}
                       onClick={() => submitReview({ rating: n })}
                       className={`text-base leading-none transition-colors disabled:opacity-50 ${
-                        active ? 'text-yellow-400' : 'text-on-surface-variant/40 hover:text-yellow-300'
+                        active ? 'text-warning' : 'text-on-surface-variant/40 hover:text-warning/70'
                       }`}
                       title={`${n} 星`}
                     >
@@ -731,13 +732,13 @@ export default function WorkDetailPage() {
                 type="button"
                 onClick={syncReview}
                 disabled={syncingReview || reviewSaving}
-                className="p-1 rounded text-on-surface-variant/60 hover:text-primary hover:bg-surface-container transition-colors disabled:opacity-50"
+                className="p-1 rounded-sm text-on-surface-variant/60 hover:text-primary hover:bg-surface-container transition-colors disabled:opacity-50"
                 title={syncingReview ? '正在从 asmr.one 同步…' : '从 asmr.one 同步我的评分 / 进度 / 评论'}
               >
                 <span className={`inline-block leading-none ${syncingReview ? 'animate-spin' : ''}`}>⟳</span>
               </button>
 
-              {reviewSaving && <span className="text-[10px] text-on-surface-variant/70">保存中</span>}
+              {reviewSaving && <span className="text-[11px] text-on-surface-variant/70">保存中</span>}
             </div>
 
             {myReview?.progress && !PROGRESS_OPTIONS.some((o) => o.label === progressLabel(myReview.progress)) && (
@@ -942,7 +943,7 @@ function SimilarWorks({ work }: { work: AsmrOneWorkDetails }) {
               ) : null}
             </div>
             <p className="text-[11px] text-on-surface truncate">{item.title}</p>
-            <p className="text-[10px] text-on-surface-variant truncate">{item.circle?.name ?? ''}</p>
+            <p className="text-[11px] text-on-surface-variant truncate">{item.circle?.name ?? ''}</p>
           </button>
         ))}
       </div>
@@ -1219,7 +1220,7 @@ export function TracksPanel({
           <div key={i} className="flex items-center gap-3 px-3 py-3 rounded-lg">
             <div className="w-6 h-6 bg-surface-container animate-pulse" />
             <div className="flex-1 space-y-2">
-              <div className="h-3 w-2/3 bg-surface-container rounded animate-pulse" />
+              <div className="h-3 w-2/3 bg-surface-container rounded-sm animate-pulse" />
             </div>
           </div>
         ))}
@@ -1378,6 +1379,8 @@ function TrackNodeRow({
   const title = (node.title ?? node.name ?? node.fileName ?? '').trim();
   const isPlaying = audioFlatIdx !== undefined && playingIdx === audioFlatIdx;
   const isPreviewable = !isFolder && !isAudio && !!getPreviewUrl(node);
+  // 只有真正有动作的行才进入 Tab 顺序，纯展示行保持不可聚焦
+  const interactive = isFolder || (isAudio && audioFlatIdx !== undefined) || isPreviewable;
 
   const handleClick = () => {
     if (isFolder) {
@@ -1391,16 +1394,19 @@ function TrackNodeRow({
 
   return (
     <>
+      {/* 行内含下载按钮，不能用 role="button" 覆盖子树语义 */}
       <div
+        tabIndex={interactive ? 0 : undefined}
         className={`flex items-center gap-2 px-3 py-2 text-sm transition-colors ${
           isPlaying ? 'bg-primary-container/40' :
           isFolder ? 'cursor-pointer hover:bg-surface-container' :
           isAudio ? 'cursor-pointer hover:bg-surface-container' :
           isPreviewable ? 'cursor-pointer hover:bg-surface-container text-on-surface' :
           'opacity-60'
-        } ${depth === 0 ? 'border-b border-outline-variant/30 last:border-b-0' : ''}`}
+        } ${interactive ? 'clickable-row' : ''} ${depth === 0 ? 'border-b border-outline-variant/30 last:border-b-0' : ''}`}
         style={{ paddingLeft: `${12 + depth * 20}px` }}
         onClick={handleClick}
+        onKeyDown={interactive ? activateOnKeyDown(handleClick) : undefined}
       >
         {/* 折叠箭头 */}
         {isFolder ? (
@@ -1651,6 +1657,15 @@ function FilePreviewModal({
   const url = getPreviewUrl(node);
   const kind = previewKindOf(node);
   const title = (node.title ?? node.name ?? '').trim() || '(未命名)';
+  const panelRef = useRef<HTMLDivElement>(null);
+  const titleId = 'file-preview-title';
+
+  // 打开时把焦点移进弹层，关闭后还给触发元素
+  useEffect(() => {
+    const prev = document.activeElement as HTMLElement | null;
+    panelRef.current?.focus();
+    return () => { prev?.focus?.(); };
+  }, []);
 
   // 当前在可预览列表中的位置
   const currentIdx = allPreviewable.indexOf(node);
@@ -1665,6 +1680,22 @@ function FilePreviewModal({
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
       if (e.key === 'Escape') { onClose(); return; }
+      if (e.key === 'Tab') {
+        // 焦点陷阱：Tab 只在弹层内部循环，避免跑到背景内容
+        const root = panelRef.current;
+        if (!root) return;
+        const focusables = Array.from(root.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), video[controls], [tabindex]:not([tabindex="-1"])',
+        )).filter((el) => el.offsetParent !== null);
+        if (focusables.length === 0) { e.preventDefault(); return; }
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const active = document.activeElement as HTMLElement | null;
+        const outside = !active || !root.contains(active);
+        if (!e.shiftKey && (outside || active === last)) { e.preventDefault(); first.focus(); }
+        else if (e.shiftKey && (outside || active === first)) { e.preventDefault(); last.focus(); }
+        return;
+      }
       if (!showNavButtons) return;
       if (e.key === 'ArrowLeft') { e.preventDefault(); handlePrev(); }
       if (e.key === 'ArrowRight') { e.preventDefault(); handleNext(); }
@@ -1676,12 +1707,17 @@ function FilePreviewModal({
   return (
     <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4" onClick={onClose}>
       <div
-        className="relative bg-surface-container-low rounded-2xl shadow-2xl max-w-4xl max-h-[85vh] w-[90vw] flex flex-col"
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        className="relative bg-surface-container-low rounded-lg shadow-2xl max-w-4xl max-h-[85vh] w-[90vw] flex flex-col focus:outline-none"
         onClick={(e) => e.stopPropagation()}
       >
         {/* 标题栏 */}
-        <div className="flex items-center justify-between px-5 py-3 border-b border-outline-variant flex-shrink-0">
-          <h3 className="font-medium text-on-surface truncate flex-1">
+        <div className="flex items-center justify-between px-4 py-3 border-b border-outline-variant flex-shrink-0">
+          <h3 id={titleId} className="font-medium text-on-surface truncate flex-1">
             {title}
             {showNavButtons && (
               <span className="ml-2 text-xs text-on-surface-variant font-normal">
@@ -1694,7 +1730,7 @@ function FilePreviewModal({
               <a href={node.mediaDownloadUrl} target="_blank" rel="noreferrer"
                 className="text-xs text-primary hover:underline">下载</a>
             )}
-            <button onClick={onClose}
+            <button type="button" onClick={onClose} aria-label="关闭预览"
               className="w-8 h-8 rounded-full hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors flex items-center justify-center">
               ✕
             </button>
@@ -1707,7 +1743,7 @@ function FilePreviewModal({
         }`}>
           {/* 图片 */}
           {kind === 'image' && url && (
-            <img src={url} alt={title} className="max-w-full max-h-[70vh] object-contain rounded" />
+            <img src={url} alt={title} className="max-w-full max-h-[70vh] object-contain rounded-lg" />
           )}
           {/* 视频：附赠品里的 mp4 / webm 直接交给 Chromium 解码 */}
           {kind === 'video' && url && (
@@ -1718,7 +1754,7 @@ function FilePreviewModal({
               autoPlay
               playsInline
               preload="metadata"
-              className="max-w-full max-h-[70vh] rounded bg-black"
+              className="max-w-full max-h-[70vh] rounded-lg bg-black"
             />
           )}
           {/* 文本 */}
@@ -1834,7 +1870,7 @@ function TextPreview({ url }: { url: string }) {
   return (
     // 外层做背景容器 — 内层 pre 做滚动容器, 让滚动条轨道不盖在背景上
     <div className="w-full max-w-full max-h-[70vh] bg-surface-container rounded-lg font-mono overflow-hidden">
-      <pre className="text-xs text-on-surface whitespace-pre-wrap break-words h-full max-h-[70vh] overflow-auto pl-4 pr-5 py-4 leading-relaxed m-0">
+      <pre className="text-xs text-on-surface whitespace-pre-wrap break-words h-full max-h-[70vh] overflow-auto pl-4 pr-4 py-4 leading-relaxed m-0">
         {content}
       </pre>
     </div>

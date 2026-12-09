@@ -81,7 +81,7 @@ export default function LyricsOverlay() {
       style={{ WebkitAppRegion: 'drag' } as React.CSSProperties}
     >
       <div
-        className="h-full w-full rounded-2xl border px-4 py-3 flex flex-col gap-2 overflow-hidden"
+        className="h-full w-full rounded-lg border px-4 py-3 flex flex-col gap-2 overflow-hidden"
         style={{ ...cardStyle, backdropFilter: 'blur(18px)', WebkitBackdropFilter: 'blur(18px)' }}
       >
         {/* 顶部：曲目信息 + 关闭 */}
@@ -91,7 +91,7 @@ export default function LyricsOverlay() {
               {data?.title || '等待播放'}
             </p>
             {data?.subtitle && (
-              <p className="text-[10px] text-on-surface-variant truncate mt-0.5">{data.subtitle}</p>
+              <p className="text-[11px] text-on-surface-variant truncate mt-0.5">{data.subtitle}</p>
             )}
           </div>
           {/* 字号调整：只影响悬浮窗，独立于播放页的歌词字号 */}
@@ -175,7 +175,7 @@ export default function LyricsOverlay() {
               className="w-1.5 h-1.5 rounded-full"
               style={{ background: data.playing ? 'var(--primary)' : 'var(--on-surface-variant)' }}
             />
-            <span className="text-[10px] text-on-surface-variant">
+            <span className="text-[11px] text-on-surface-variant">
               {data.playing ? '正在播放' : '已暂停'}
             </span>
           </div>

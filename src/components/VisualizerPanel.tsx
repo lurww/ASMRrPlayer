@@ -131,7 +131,7 @@ export default function VisualizerPanel({ onClose }: { onClose: () => void }) {
         </div>
         <button
           onClick={onClose}
-          className="ml-auto w-6 h-6 rounded text-on-surface-variant hover:text-on-surface transition-colors"
+          className="ml-auto w-6 h-6 rounded-sm text-on-surface-variant hover:text-on-surface transition-colors"
           title="关闭可视化"
         >
           ✕

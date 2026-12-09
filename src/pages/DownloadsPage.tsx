@@ -15,8 +15,8 @@ const stateLabels: Record<DownloadState, string> = {
 const stateColors: Record<DownloadState, string> = {
   queued: 'text-on-surface-variant',
   downloading: 'text-primary',
-  paused: 'text-amber-500',
-  completed: 'text-green-400',
+  paused: 'text-warning',
+  completed: 'text-success',
   error: 'text-error',
   cancelled: 'text-on-surface-variant',
 };
@@ -327,7 +327,7 @@ function TaskRow({
       {showProgress && (
         <div className="mt-2 h-1.5 bg-surface-container-high rounded-full overflow-hidden">
           <div
-            className={`h-full rounded-full transition-all duration-200 ${task.state === 'paused' ? 'bg-amber-500' : 'bg-primary'}`}
+            className={`h-full rounded-full transition-all duration-200 ${task.state === 'paused' ? 'bg-warning' : 'bg-primary'}`}
             style={{ width: `${percent}%` }}
           />
         </div>

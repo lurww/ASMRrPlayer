@@ -8,6 +8,7 @@ import { formatFileName } from '../lib/format';
 import { resolveTrackCover } from '../lib/trackCover';
 import { isTrackListened, collectListenedAlbums } from '../lib/listenState';
 import { albumFavoriteKey } from '../lib/favorites';
+import { activateOnKeyDown } from '../lib/a11y';
 
 type ViewMode = 'album' | 'track';
 type SortOption = 'title' | 'artist' | 'recent';
@@ -167,13 +168,13 @@ export default function LibraryPage() {
       {/* 扫描进行中提示 */}
       {isScanning && (
         <div className="m3-surface p-4 flex items-center gap-4 animate-fade-in">
-          <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center spin">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#381e72" strokeWidth="2">
+          <div className="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center spin">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M21 12a9 9 0 1 1-6.219-8.56" />
             </svg>
           </div>
           <div className="flex-1">
-            <p className="text-sm font-medium text-on-surface">
+            <p role="status" aria-live="polite" className="text-sm font-medium text-on-surface">
               正在扫描 {scanProgress.current}/{scanProgress.total} 个文件...
             </p>
             <div className="mt-2 h-1.5 bg-surface-bright rounded-full overflow-hidden">
@@ -298,8 +299,8 @@ export default function LibraryPage() {
       {/* 空状态 */}
       {tracks.length === 0 && !isScanning && (
         <div className="m3-surface p-16 text-center animate-fade-in">
-          <div className="w-24 h-24 mx-auto mb-6 rounded-full bg-surface-bright flex items-center justify-center">
-            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#938f99" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+          <div className="w-24 h-24 mx-auto mb-6 rounded-full bg-surface-bright text-on-surface-variant flex items-center justify-center">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
               <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
               <path d="M9 17V9l8-2v8" />
               <circle cx="6" cy="19" r="2" />
@@ -363,8 +364,10 @@ export default function LibraryPage() {
             <tbody>
               {sortedTracks.map((track, idx) => (
                 <tr key={track.id}
-                  className="hover:bg-surface-container-bright cursor-pointer transition-colors"
-                  onClick={() => onTrackClick(track)}>
+                  tabIndex={0}
+                  className="hover:bg-surface-container-high cursor-pointer transition-colors clickable-row"
+                  onClick={() => onTrackClick(track)}
+                  onKeyDown={activateOnKeyDown(() => onTrackClick(track))}>
                   <td className="p-3 text-on-surface-variant">{idx + 1}</td>
                   <td className="p-2 text-on-surface font-medium">
                     <div className="flex items-center gap-3 min-w-0">
@@ -504,12 +507,15 @@ function AlbumRow({
   return (
     <div>
       {/* 主行 */}
+      {/* 行内含操作按钮，不能用 role="button" 覆盖子树语义；用 tabIndex + 键盘激活 */}
       <div
-        className="flex items-center gap-4 p-3 hover:bg-surface-container-bright cursor-pointer transition-colors"
+        tabIndex={0}
+        className="flex items-center gap-4 p-3 hover:bg-surface-container-high cursor-pointer transition-colors clickable-row"
         onClick={onToggle}
+        onKeyDown={activateOnKeyDown(onToggle)}
       >
         {/* 封面 */}
-        <div className={`w-20 h-20 flex-shrink-0 rounded-lg bg-gradient-to-br ${gradient} overflow-hidden flex items-center justify-center shadow-sm`}>
+        <div className={`w-20 h-20 flex-shrink-0 rounded-lg bg-gradient-to-br ${gradient} text-on-surface-variant overflow-hidden flex items-center justify-center`}>
           {album.coverUrl ? (
             <img
               src={album.coverUrl}
@@ -518,7 +524,7 @@ function AlbumRow({
               onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
             />
           ) : (
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth="1.5">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
               <circle cx="12" cy="12" r="10" />
               <circle cx="12" cy="12" r="3" />
             </svg>
@@ -586,10 +592,10 @@ function AlbumRow({
           </div>
           <button
             onClick={(e) => { e.stopPropagation(); onPlay(); }}
-            className="w-9 h-9 rounded-full bg-primary flex items-center justify-center hover:brightness-110 transition-all shadow"
+            className="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center hover:brightness-110 transition-all"
             title="播放"
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="#381e72">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
               <path d="M8 5v14l11-7z" />
             </svg>
           </button>
@@ -611,8 +617,10 @@ function AlbumRow({
               {tracks.map((track, idx) => (
                 <tr
                   key={track.id}
-                  className="hover:bg-surface-container-bright cursor-pointer transition-colors group"
+                  tabIndex={0}
+                  className="hover:bg-surface-container-high cursor-pointer transition-colors group clickable-row"
                   onClick={() => onTrackClick(track)}
+                  onKeyDown={activateOnKeyDown(() => onTrackClick(track))}
                 >
                   <td className="p-2 text-on-surface-variant w-28 text-right pr-4">{track.trackNumber ?? idx + 1}</td>
                   <td className="p-2 text-on-surface">

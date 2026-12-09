@@ -66,6 +66,12 @@
   --on-error-container: #f9dedc;
   --on-error-container-rgb: 249 222 220;
 
+  /* 语义状态色（Material 3 角色之外的补充） */
+  --success: #8ed8a8;
+  --success-rgb: 142 216 168;
+  --warning: #f3c969;
+  --warning-rgb: 243 201 105;
+
   /* On-surface 文字色 */
   --on-surface: #e6e1e5;
   --on-surface-rgb: 230 225 229;
@@ -137,6 +143,11 @@
   --error-container-rgb: 249 222 220;
   --on-error-container: #410e0b;
   --on-error-container-rgb: 65 14 11;
+
+  --success: #1f5c38;
+  --success-rgb: 31 92 56;
+  --warning: #8a6216;
+  --warning-rgb: 138 98 22;
 
   --on-surface: #1d1b20;
   --on-surface-rgb: 29 27 32;
@@ -286,6 +297,31 @@ select option {
   font-size: 14px;
 }
 .m3-search input::placeholder { color: var(--on-surface-variant); }
+
+/* ========= 键盘焦点统一 ========= */
+/* 有自定义 focus 边框的控件会用自己的样式覆盖此规则 */
+:where(button, a, select, input, textarea, [role='button'], [role='switch'], [tabindex]:not([tabindex='-1'])):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* ========= 可点击行 / 卡片的键盘焦点 ========= */
+.clickable-row:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+/* ========= 降低动效偏好 ========= */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
 
 /* ========= 动画 ========= */
 @keyframes spin {

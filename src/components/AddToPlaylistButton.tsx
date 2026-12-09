@@ -43,11 +43,14 @@ export default function AddToPlaylistButton({
       setMenuPos(null);
     };
     const close = () => setMenuPos(null);
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenuPos(null); };
     document.addEventListener('pointerdown', onDown, true);
+    document.addEventListener('keydown', onKey);
     window.addEventListener('scroll', close, true);
     window.addEventListener('resize', close);
     return () => {
       document.removeEventListener('pointerdown', onDown, true);
+      document.removeEventListener('keydown', onKey);
       window.removeEventListener('scroll', close, true);
       window.removeEventListener('resize', close);
     };
@@ -137,7 +140,7 @@ export default function AddToPlaylistButton({
               className="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-left text-xs text-on-surface-variant hover:bg-surface-bright hover:text-on-surface transition-colors"
             >
               <span className="flex-1 truncate">{p.name}</span>
-              <span className="text-[10px] tabular-nums">{p.tracks.length}</span>
+              <span className="text-[11px] tabular-nums">{p.tracks.length}</span>
             </button>
           ))}
           <button

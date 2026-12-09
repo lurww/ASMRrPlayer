@@ -48,6 +48,22 @@ module.exports = {
           container: 'rgb(var(--error-container-rgb) / <alpha-value>)',
           'on-container': 'rgb(var(--on-error-container-rgb) / <alpha-value>)',
         },
+        // === 语义状态色 ===
+        // 成功 / 警告不在 M3 角色里，但下载完成、暂停、星级评分需要稳定的语义色相，
+        // 单独成对声明，避免直接使用 green/amber 调色板导致亮暗主题下对比度失控。
+        success: 'rgb(var(--success-rgb) / <alpha-value>)',
+        warning: 'rgb(var(--warning-rgb) / <alpha-value>)',
+        // === On-Color 别名 ===
+        // 代码统一用 Material 3 的 on-xxx 命名；嵌套在 primary/secondary 下的 on 只会生成
+        // primary-on 这类类名，因此这里额外提供顶层 on-xxx，二者指向同一组 CSS 变量。
+        'on-primary': 'rgb(var(--on-primary-rgb) / <alpha-value>)',
+        'on-primary-container': 'rgb(var(--on-primary-container-rgb) / <alpha-value>)',
+        'on-secondary': 'rgb(var(--on-secondary-rgb) / <alpha-value>)',
+        'on-secondary-container': 'rgb(var(--on-secondary-container-rgb) / <alpha-value>)',
+        'on-tertiary': 'rgb(var(--on-tertiary-rgb) / <alpha-value>)',
+        'on-tertiary-container': 'rgb(var(--on-tertiary-container-rgb) / <alpha-value>)',
+        'on-error': 'rgb(var(--on-error-rgb) / <alpha-value>)',
+        'on-error-container': 'rgb(var(--on-error-container-rgb) / <alpha-value>)',
         // === On-Surface ===
         'on-surface': {
           DEFAULT: 'rgb(var(--on-surface-rgb) / <alpha-value>)',
@@ -62,6 +78,9 @@ module.exports = {
       fontFamily: {
         sans: ['"Noto Sans SC"', 'system-ui', 'sans-serif']
       },
+      // 圆角只允许五档：sm 8 / md 12 / lg 16 / xl 28 / full 9999。
+      // 注意 rounded-2xl 仍是 Tailwind 默认 16px，与 lg 像素相同但语义重复，禁止使用；
+      // 另外裸 rounded（4px）仅用于徽章 / 角标，不用于容器。
       borderRadius: {
         xl: '28px',
         lg: '16px',

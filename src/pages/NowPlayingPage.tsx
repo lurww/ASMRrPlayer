@@ -118,7 +118,7 @@ export default function NowPlayingPage() {
           {/* 左：封面 / AsmrOne 入口 / 标题 / 社团·声优 / 文件信息 */}
           <section className="min-h-0 flex flex-col gap-3 overflow-y-auto [scrollbar-width:thin] pr-1">
             {/* 封面固定 300×300 */}
-            <div className="relative w-[300px] h-[300px] flex-shrink-0 rounded-2xl overflow-hidden bg-surface-container shadow-lg shadow-black/10">
+            <div className="relative w-[300px] h-[300px] flex-shrink-0 rounded-lg overflow-hidden bg-surface-container shadow-lg shadow-black/10">
               {coverUrl ? (
                 <img
                   src={coverUrl}
@@ -452,17 +452,17 @@ function LyricsView({ track }: { track: Track | null }) {
             onClick={() => changeFontSize(-1)}
             disabled={fontSize <= LYRIC_FONT_MIN}
             title="字号减小"
-            className="w-6 h-6 rounded-md bg-surface-container text-[10px] text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            className="w-6 h-6 rounded-md bg-surface-container text-[11px] text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
           >
             A−
           </button>
-          <span className="w-5 text-center text-[10px] tabular-nums text-on-surface-variant">{fontSize}</span>
+          <span className="w-5 text-center text-[11px] tabular-nums text-on-surface-variant">{fontSize}</span>
           <button
             type="button"
             onClick={() => changeFontSize(1)}
             disabled={fontSize >= LYRIC_FONT_MAX}
             title="字号增大"
-            className="w-6 h-6 rounded-md bg-surface-container text-[10px] text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            className="w-6 h-6 rounded-md bg-surface-container text-[11px] text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
           >
             A+
           </button>
@@ -474,7 +474,7 @@ function LyricsView({ track }: { track: Track | null }) {
               title={translated
                 ? '显示 / 隐藏中文译文'
                 : '用 DeepSeek 把整段字幕翻译成中文（设置页填 API Key）'}
-              className={`h-6 px-2 rounded-md text-[10px] transition-colors disabled:opacity-50 ${
+              className={`h-6 px-2 rounded-md text-[11px] transition-colors disabled:opacity-50 ${
                 translated && showTranslation
                   ? 'bg-primary text-on-primary'
                   : 'bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface'
@@ -487,7 +487,7 @@ function LyricsView({ track }: { track: Track | null }) {
             type="button"
             onClick={() => void toggleOverlay()}
             title="悬浮歌词窗：置顶显示当前歌词，可拖拽移动"
-            className={`h-6 px-2 rounded-md text-[10px] transition-colors ${
+            className={`h-6 px-2 rounded-md text-[11px] transition-colors ${
               overlayOn
                 ? 'bg-primary text-on-primary'
                 : 'bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface'

@@ -100,7 +100,7 @@ export default function Sidebar({ activeSection, onSectionChange }: SidebarProps
     <aside className="w-64 h-full flex-shrink-0 flex flex-col bg-surface-container-low">
       {/* Logo */}
       <div className="p-6 flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center shadow-sm">
+        <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--on-primary)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
             <path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z" />
@@ -159,7 +159,7 @@ export default function Sidebar({ activeSection, onSectionChange }: SidebarProps
       </div>
 
       {/* 版本 */}
-      <div className="p-5 text-[11px] text-on-surface-variant/60 text-center border-t border-outline-variant/30">
+      <div className="p-4 text-[11px] text-on-surface-variant/60 text-center border-t border-outline-variant/30">
         ASMRrPlayer{version ? ` · v${version}` : ''}
       </div>
     </aside>
