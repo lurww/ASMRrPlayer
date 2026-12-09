@@ -1,6 +1,6 @@
 {
   "name": "asmrrplayer",
-  "version": "0.1.9",
+  "version": "0.1.10",
   "description": "ASMRrPlayer Windows 桌面端 - 专为 DLsite 音声作品设计的 ASMR 播放器",
   "main": "dist-electron/main.mjs",
   "author": "ASMRrPlayer",

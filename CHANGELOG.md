@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [0.1.10] - 2026-12-10
+
 ### 修复
 
 - 修复本地库、我的收听、设置页共 8 处悬停与状态标签因 `surface-container-bright` 颜色键不存在而不生效的问题，改用 `surface-container-high` / `surface-container-highest`
