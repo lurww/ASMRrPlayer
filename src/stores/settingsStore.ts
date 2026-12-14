@@ -30,6 +30,10 @@ export interface AppSettings {
   defaultVolume: number;
   /** 启动时的默认倍速 0.25-4 */
   defaultRate: number;
+  /** 启动时是否恢复上次播放的曲目（关闭则播放条留空） */
+  autoResume: boolean;
+  /** 是否按曲目记住播放位置（关闭则每次都从头播放） */
+  rememberPosition: boolean;
   /** 方向键快进秒数 */
   skipForwardSeconds: number;
   /** 方向键快退秒数 */
@@ -111,6 +115,9 @@ export function normalizeSettings(raw: unknown): AppSettings {
     downloadPath: typeof obj.downloadPath === 'string' ? obj.downloadPath : '',
     defaultVolume: clampVolume(obj.defaultVolume),
     defaultRate: clampRate(obj.defaultRate),
+    // 默认开启：老配置里没有这两个键时保持原有行为
+    autoResume: obj.autoResume !== false,
+    rememberPosition: obj.rememberPosition !== false,
     skipForwardSeconds: clampSkipSeconds(obj.skipForwardSeconds, DEFAULT_SKIP_FORWARD),
     skipBackwardSeconds: clampSkipSeconds(obj.skipBackwardSeconds, DEFAULT_SKIP_BACKWARD),
     equalizerEnabled: obj.equalizerEnabled === true,

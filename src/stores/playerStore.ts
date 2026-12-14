@@ -454,6 +454,9 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
   async restoreLastPlayback() {
     const api = window.electronAPI;
     if (!api || get().currentTrack) return;
+    const { autoResume, rememberPosition } = useSettingsStore.getState();
+    // 设置里关掉「自动恢复上次播放」：播放条留空，交给用户自己选
+    if (!autoResume) return;
     let saved: LastPlaybackSnapshot | undefined;
     try {
       saved = await api.store.get<LastPlaybackSnapshot>(LAST_PLAYBACK_KEY);
@@ -469,7 +472,8 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
     if (track.id > 0 && !useLibraryStore.getState().tracks.some(t => t.id === track.id)) return;
 
     const total = track.duration || 0;
-    let position = Math.max(0, Math.round(saved.position) || 0);
+    // 「记住播放位置」关闭时从头恢复，只保留作品
+    let position = rememberPosition ? Math.max(0, Math.round(saved.position) || 0) : 0;
     // 已经听到结尾：下次从头开始，而不是一播放就结束
     if (total > 0 && position >= total - 2) position = 0;
 
@@ -483,6 +487,18 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
       pendingRestore: { track, position },
       error: null,
     });
+
+    // 恢复该曲目保存的 A-B 循环与切片：只回填播放条的话，重启后区间标记和切片列表会消失
+    const key = queueKeyOf(track);
+    const extras = await loadTrackExtras(track);
+    const cur = get().currentTrack;
+    if (cur && queueKeyOf(cur) === key) {
+      set({
+        abLoop: extras.abLoop ? { a: extras.abLoop.a, b: extras.abLoop.b } : null,
+        segments: extras.segments,
+        segmentsByKey: withSegmentsFor(get().segmentsByKey, key, extras.segments),
+      });
+    }
 
     // 在线条目：后台刷新直链（旧地址可能已过期），成功后替换待恢复曲目
     if (track.id < 0 || /^https?:\/\//i.test(track.path)) {
@@ -799,12 +815,22 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
       await audioEngine.playTrack(pending.track, pending.position);
       return;
     }
+    // 播放条上有曲目，但音频元素里并没有它（上次加载失败 / 元素被清空）：
+    // 直接 audioEngine.play() 只会对空元素播放，表现为「点了没反应」，这里重新加载一次
+    const cur = get().currentTrack;
+    if (cur && audioEngine.currentTrackId_ !== cur.id) {
+      const at = get().currentTime;
+      await audioEngine.playTrack(cur, at > 0 ? at : undefined);
+      return;
+    }
     await audioEngine.play();
   },
   pause: () => { audioEngine.pause(); },
   toggle: async () => {
+    // 必须走 play()：启动恢复的曲目还没加载进音频元素，直接调 audioEngine.play()
+    // 等于对空元素播放（点了没反应）
     if (get().isPlaying) audioEngine.pause();
-    else await audioEngine.play();
+    else await get().play();
   },
 
   seek: (s) => {

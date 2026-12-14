@@ -11,6 +11,7 @@ import { isHlsStreamUrl, parseJpAsmrChapterUrl, type JpAsmrChapter } from '@shar
 import { usePlayerStore } from '../stores/playerStore';
 import { useHistoryStore, historyKeyForTrack } from '../stores/historyStore';
 import { useLibraryStore } from '../stores/libraryStore';
+import { useSettingsStore } from '../stores/settingsStore';
 import { EQ_BANDS, normalizeEqualizerGains } from '../lib/equalizer';
 import { canRouteOnlineMedia } from '../lib/mediaCors';
 
@@ -694,6 +695,8 @@ export class AudioEngine {
         resumeDuration = fresh.duration || resumeDuration;
       }
     }
+    // 设置里关掉「记住播放位置」：每次都从头播放（显式传入的 seekTo 仍然生效）
+    if (!useSettingsStore.getState().rememberPosition) resumePos = 0;
     const targetSeek = seekTo ?? (resumePos > 0 && resumePos < resumeDuration - 3 ? resumePos : 0);
 
     // 等 metadata 加载完再 play（避免某些浏览器在 src 设置后立即 play 失败）
@@ -738,6 +741,8 @@ export class AudioEngine {
       const fresh = useLibraryStore.getState().tracks.find(t => t.id === track.id);
       if (fresh) resumePos = fresh.playbackPosition ?? resumePos;
     }
+    // 设置里关掉「记住播放位置」：每次都从章节开头播放（显式传入的 seekTo 仍然生效）
+    if (!useSettingsStore.getState().rememberPosition) resumePos = 0;
     const targetSeek = seekTo ?? (
       chapterDuration > 0 && resumePos > 0 && resumePos < chapterDuration - 3 ? resumePos : 0
     );

@@ -56,6 +56,8 @@ describe('normalizeSettings', () => {
       downloadPath: '',
       defaultVolume: DEFAULT_VOLUME,
       defaultRate: DEFAULT_RATE,
+      autoResume: true,
+      rememberPosition: true,
       skipForwardSeconds: DEFAULT_SKIP_FORWARD,
       skipBackwardSeconds: DEFAULT_SKIP_BACKWARD,
       equalizerEnabled: false,
@@ -77,6 +79,8 @@ describe('normalizeSettings', () => {
       downloadPath: '',
       defaultVolume: DEFAULT_VOLUME,
       defaultRate: DEFAULT_RATE,
+      autoResume: true,
+      rememberPosition: true,
       skipForwardSeconds: DEFAULT_SKIP_FORWARD,
       skipBackwardSeconds: DEFAULT_SKIP_BACKWARD,
       equalizerEnabled: false,
@@ -101,6 +105,8 @@ describe('normalizeSettings', () => {
       downloadPath: 'D:/audio',
       defaultVolume: 1,
       defaultRate: 0.25,
+      autoResume: true,
+      rememberPosition: true,
       skipForwardSeconds: DEFAULT_SKIP_FORWARD,
       skipBackwardSeconds: DEFAULT_SKIP_BACKWARD,
       equalizerEnabled: false,
@@ -155,6 +161,16 @@ describe('normalizeSettings', () => {
     expect(normalizeSettings({ sleepTimerShutdown: true }).sleepTimerShutdown).toBe(true);
   });
 
+  it('自动恢复 / 记住播放位置默认开启，只有显式 false 才关闭', () => {
+    expect(normalizeSettings({}).autoResume).toBe(true);
+    expect(normalizeSettings({}).rememberPosition).toBe(true);
+    expect(normalizeSettings({ autoResume: false }).autoResume).toBe(false);
+    expect(normalizeSettings({ rememberPosition: false }).rememberPosition).toBe(false);
+    // 老配置里没有这些键 / 值非法时保持开启
+    expect(normalizeSettings({ autoResume: 'x' }).autoResume).toBe(true);
+    expect(normalizeSettings({ rememberPosition: 0 }).rememberPosition).toBe(true);
+  });
+
   it('目录监听默认开启，只有显式 false 才关闭', () => {
     expect(normalizeSettings({}).watchLibrary).toBe(true);
     expect(normalizeSettings({ watchLibrary: false }).watchLibrary).toBe(false);
@@ -206,6 +222,8 @@ describe('settingsStore.update', () => {
       downloadPath: '',
       defaultVolume: 0.5,
       defaultRate: DEFAULT_RATE,
+      autoResume: true,
+      rememberPosition: true,
       skipForwardSeconds: DEFAULT_SKIP_FORWARD,
       skipBackwardSeconds: DEFAULT_SKIP_BACKWARD,
       equalizerEnabled: false,

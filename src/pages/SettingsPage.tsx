@@ -693,8 +693,8 @@ function LibrarySettings() {
 }
 
 function PlaybackSettings() {
-  const [autoResume, setAutoResume] = useState(true);
-  const [rememberPosition, setRememberPosition] = useState(true);
+  const autoResume = useSettingsStore((s) => s.autoResume);
+  const rememberPosition = useSettingsStore((s) => s.rememberPosition);
   const defaultVolume = useSettingsStore((s) => s.defaultVolume);
   const defaultRate = useSettingsStore((s) => s.defaultRate);
   const skipForwardSeconds = useSettingsStore((s) => s.skipForwardSeconds);
@@ -709,6 +709,8 @@ function PlaybackSettings() {
     skipForwardSeconds?: number;
     skipBackwardSeconds?: number;
     sleepTimerShutdown?: boolean;
+    autoResume?: boolean;
+    rememberPosition?: boolean;
   }) => {
     void updateSettings(patch).then((ok) => setSaveError(!ok));
   };
@@ -796,14 +798,14 @@ function PlaybackSettings() {
           label="自动恢复上次播放"
           description="启动时自动恢复上次播放的曲目和位置"
           checked={autoResume}
-          onChange={setAutoResume}
+          onChange={(v) => apply({ autoResume: v })}
         />
         <div className="h-3" />
         <ToggleSetting
           label="记住播放位置"
           description="每首曲目单独记住上次播放位置"
           checked={rememberPosition}
-          onChange={setRememberPosition}
+          onChange={(v) => apply({ rememberPosition: v })}
         />
       </SettingSection>
     </div>

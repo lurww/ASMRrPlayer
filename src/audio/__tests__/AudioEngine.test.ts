@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { AudioEngine } from '../AudioEngine';
 import { usePlayerStore } from '../../stores/playerStore';
+import { useSettingsStore } from '../../stores/settingsStore';
 import { resetOnlineMediaProbeCache } from '../../lib/mediaCors';
 import type { Track } from '@shared/types';
 
@@ -94,6 +95,8 @@ class FakeAudioContext {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  // 播放行为相关设置回到默认（记住播放位置开启）
+  useSettingsStore.setState({ autoResume: true, rememberPosition: true });
   createMediaElementSource = vi.fn();
   createGain = vi.fn();
   createAnalyser = vi.fn();
@@ -348,6 +351,32 @@ describe('AudioEngine · 在线音频接入效果链', () => {
     await engine.playTrack(track({ id: 10, path: 'https://no-cors.example.com/b.mp3' }));
 
     expect((engine as any).active).toBe((engine as any).onlineDirectAudio);
+  });
+});
+
+describe('AudioEngine · 记住播放位置设置', () => {
+  it('默认按曲目上次位置恢复', async () => {
+    useSettingsStore.setState({ rememberPosition: true });
+    const engine = new AudioEngine();
+    await engine.playTrack(track({ playbackPosition: 30, duration: 120 }));
+
+    expect((engine as any).localAudio.currentTime).toBeCloseTo(30, 1);
+  });
+
+  it('关闭「记住播放位置」后每次都从头开始', async () => {
+    useSettingsStore.setState({ rememberPosition: false });
+    const engine = new AudioEngine();
+    await engine.playTrack(track({ playbackPosition: 30, duration: 120 }));
+
+    expect((engine as any).localAudio.currentTime).toBe(0);
+  });
+
+  it('显式传入的 seekTo 不受该设置影响（切片 / 恢复位置仍生效）', async () => {
+    useSettingsStore.setState({ rememberPosition: false });
+    const engine = new AudioEngine();
+    await engine.playTrack(track({ playbackPosition: 30, duration: 120 }), 55);
+
+    expect((engine as any).localAudio.currentTime).toBeCloseTo(55, 1);
   });
 });
 

@@ -29,6 +29,7 @@ import { usePlaybackHotkeys } from './hooks/usePlaybackHotkeys';
 import { useMediaSession } from './hooks/useMediaSession';
 import { useCoverTheme } from './hooks/useCoverTheme';
 import { syncReviewsFromServer } from './lib/reviewCache';
+import { loadLyricOffsetsOnce } from './lib/lyricOffset';
 import { audioEngine } from './audio/AudioEngine';
 import type { NavSection } from '@shared/types';
 
@@ -153,15 +154,19 @@ export default function App() {
     // 播放历史必须在任何播放发生前加载，否则 record() 会用空数组覆盖已持久化的历史
     void useHistoryStore.getState().load();
     void usePlaylistStore.getState().load();
+    // 字幕偏移也要在启动时读一次：否则重启后悬浮歌词用的是 0 偏移，直到打开播放页歌词面板
+    void loadLyricOffsetsOnce();
     // 设置必须在首次播放前加载：默认音量 / 倍速要同时写进 AudioEngine，否则自动恢复播放时仍是旧值
-    void useSettingsStore.getState().load().then(() => {
+    const settingsReady = useSettingsStore.getState().load().then(() => {
       const { defaultVolume, defaultRate } = useSettingsStore.getState();
       usePlayerStore.getState().setVolume(defaultVolume);
       usePlayerStore.getState().setRate(defaultRate);
     });
-    useLibraryStore.getState().loadFromStorage().then(() => {
+    useLibraryStore.getState().loadFromStorage().then(async () => {
       console.log(`已加载 ${useLibraryStore.getState().tracks.length} 首音轨`);
-      // 恢复上次播放的作品与位置：本地曲目要在库里校验，所以等库加载完
+      // 恢复上次播放的作品与位置：本地曲目要在库里校验，所以等库加载完；
+      // 同时要等设置读盘完成，「自动恢复上次播放 / 记住播放位置」决定恢复行为
+      await settingsReady;
       void usePlayerStore.getState().restoreLastPlayback();
     });
 

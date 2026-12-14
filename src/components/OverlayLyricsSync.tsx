@@ -3,7 +3,7 @@ import { usePlayerStore } from '../stores/playerStore';
 import { useThemeStore } from '../stores/themeStore';
 import { useLyrics } from '../hooks/useLyrics';
 import { circleNameOf } from '../lib/circleName';
-import { offsetForTrack } from '../lib/lyricOffset';
+import { offsetForTrack, loadLyricOffsetsOnce } from '../lib/lyricOffset';
 import { buildOverlayLyricsPayload, overlayPayloadSignature } from '../lib/overlayLyrics';
 
 /**
@@ -22,6 +22,14 @@ export default function OverlayLyricsSync() {
   const [everOpened, setEverOpened] = useState(false);
   /** 上一次推送的内容签名：内容没变就不走 IPC */
   const lastSignature = useRef('');
+  /** 字幕偏移是否已读盘：读盘完成后要重算一次 payload，否则重启后偏移不生效 */
+  const [offsetsReady, setOffsetsReady] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    void loadLyricOffsetsOnce().then(() => { if (alive) setOffsetsReady(true); });
+    return () => { alive = false; };
+  }, []);
 
   useEffect(() => {
     const off = window.electronAPI?.onOverlayVisibility?.((visible) => {
@@ -47,7 +55,7 @@ export default function OverlayLyricsSync() {
       playing: isPlaying,
       theme,
     }),
-    [lyrics, currentTime, currentTrack, isPlaying, theme],
+    [lyrics, currentTime, currentTrack, isPlaying, theme, offsetsReady],
   );
 
   useEffect(() => {
